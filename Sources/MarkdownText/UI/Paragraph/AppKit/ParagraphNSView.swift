@@ -171,10 +171,12 @@ class ParagraphNSView: NSTextView {
   private func applyLineSpacing(to attributedString: NSMutableAttributedString, lineSpacing: CGFloat?) -> NSMutableAttributedString {
     let result = NSMutableAttributedString(attributedString: attributedString)
     if let lineSpacing {
-      let paragraphStyle = NSMutableParagraphStyle()
-      paragraphStyle.lineSpacing = lineSpacing
-      paragraphStyle.alignment = .left
-      result.addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: result.length))
+      result.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: result.length)) { value, range, _ in
+        let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
+          ?? NSMutableParagraphStyle()
+        style.lineSpacing = lineSpacing
+        result.addAttribute(.paragraphStyle, value: style, range: range)
+      }
     }
     return result
   }

@@ -17,6 +17,7 @@ struct ParagraphView: UIViewRepresentable {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.locale) private var locale
   @Environment(\.layoutDirection) private var layoutDirection
+  @Environment(\.markdownParagraphLayout) private var paragraphLayout
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   @Environment(\.markdownSelectionBlockID) var sourceBlockID
@@ -27,8 +28,9 @@ struct ParagraphView: UIViewRepresentable {
   @Environment(\.markdownLongPressPreview) var longPressPreview
 
   private var displayedContents: NSMutableAttributedString {
-    guard highlight != nil else { return contents }
-    let result = NSMutableAttributedString(attributedString: contents)
+    let laidOut = paragraphLayout.applying(to: contents, direction: layoutDirection)
+    guard highlight != nil else { return laidOut }
+    let result = NSMutableAttributedString(attributedString: laidOut)
     MarkdownSelectionHighlight.apply(highlight, to: result, sourceBlockID: sourceBlockID, document: selectionDocument)
     return result
   }
@@ -98,10 +100,11 @@ struct ParagraphView: UIViewRepresentable {
       return nil
     }
 
-    // Check if content or lineSpacing changed - if so, clear the cache
-    if contents != context.coordinator.lastContents || lineSpacing != context.coordinator.lastLineSpacing {
+    // Direction changes alter line wrapping even when the source text is unchanged.
+    let displayed = displayedContents
+    if displayed != context.coordinator.lastContents || lineSpacing != context.coordinator.lastLineSpacing {
       context.coordinator.sizeCache.removeAll()
-      context.coordinator.lastContents = contents
+      context.coordinator.lastContents = displayed
       context.coordinator.lastLineSpacing = lineSpacing
     }
 

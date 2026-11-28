@@ -629,10 +629,12 @@ private final class MarkdownPreviewGestureDelegate: NSObject, UIGestureRecognize
 
 fileprivate extension NSMutableAttributedString {
   func setLineSpacing(_ lineSpacing: CGFloat) {
-    let paragraphStyle = NSMutableParagraphStyle()
-    paragraphStyle.lineSpacing = lineSpacing
-    paragraphStyle.alignment = .natural
-    addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: length))
+    enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: length)) { value, range, _ in
+      let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
+        ?? NSMutableParagraphStyle()
+      style.lineSpacing = lineSpacing
+      addAttribute(.paragraphStyle, value: style, range: range)
+    }
   }
 }
 #endif
