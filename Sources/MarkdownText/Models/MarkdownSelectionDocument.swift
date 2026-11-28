@@ -118,7 +118,10 @@ enum MarkdownSelectionDocument {
     var font = config.paragraphStyle.textFonts.normal
     switch block {
     case .codeBlock(_, _, let code):
-      content = code
+      // The selection document supplies the separator between blocks. Keep
+      // the original renderer's code intact and remove only its terminal LF
+      // from this copy-text projection, preserving every other blank line.
+      content = code.hasSuffix("\n") ? String(code.dropLast()) : code
       font = config.codeBlockConfig.codeTextFonts.normal
     case .latex(_, let latex): content = "\\[" + latex + "\\]"
     case .blockQuote(_, let quote):
