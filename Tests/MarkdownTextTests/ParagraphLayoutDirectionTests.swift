@@ -122,7 +122,7 @@ final class ParagraphLayoutDirectionTests: XCTestCase {
 
   private func paragraph(in view: UIView) -> ParagraphUIView? {
     if let paragraph = view as? ParagraphUIView { return paragraph }
-    return view.subviews.lazy.compactMap { paragraph(in: $0) }.first
+    return view.subviews.lazy.compactMap { self.paragraph(in: $0) }.first
   }
 }
 
