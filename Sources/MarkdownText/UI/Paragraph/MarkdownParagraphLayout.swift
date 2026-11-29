@@ -62,7 +62,42 @@ extension MarkdownParagraphLayout {
         }
         result.addAttribute(.paragraphStyle, value: style, range: span)
       }
+      if direction == .rightToLeft {
+        Self.embedLeftToRightQuotations(in: result, original: contents, range: range)
+      }
     }
     return result
+  }
+
+  private static let balancedQuotations = try? NSRegularExpression(
+    pattern: #"“[^“”\r\n\u2028\u2029]*”|"[^"\r\n\u2028\u2029]*""#)
+  private static let leftToRightCharacter = try? NSRegularExpression(pattern: #"\p{Bidi_Class=L}"#)
+  private static let protectedDirection = try? NSRegularExpression(
+    pattern: #"[\p{Bidi_Class=R}\p{Bidi_Class=AL}\p{Bidi_Control}]"#)
+
+  private static func embedLeftToRightQuotations(in contents: NSMutableAttributedString,
+                                               original: NSAttributedString, range: NSRange) {
+    guard let balancedQuotations, let leftToRightCharacter, let protectedDirection else { return }
+    let text = contents.string
+    for quotation in balancedQuotations.matches(in: text, range: range) {
+      // Include both neutral quotation marks in the LTR embedding. Attribute-only
+      // direction keeps the original UTF-16 positions, links and selection map.
+      // Leave bilingual quotes and explicitly directed content to their author.
+      guard leftToRightCharacter.firstMatch(in: text, range: quotation.range) != nil,
+            protectedDirection.firstMatch(in: text, range: quotation.range) == nil else { continue }
+      var canEmbed = true
+      original.enumerateAttributes(in: quotation.range) { attributes, _, stop in
+        let style = attributes[.paragraphStyle] as? NSParagraphStyle
+        if attributes[.writingDirection] != nil || attributes[.attachment] != nil
+          || (style?.alignment ?? .natural) != .natural {
+          canEmbed = false
+          stop.pointee = true
+        }
+      }
+      guard canEmbed else { continue }
+      contents.addAttribute(.writingDirection,
+        value: [NSNumber(value: NSWritingDirection.leftToRight.rawValue | NSWritingDirectionFormatType.embedding.rawValue)],
+        range: quotation.range)
+    }
   }
 }
