@@ -17,10 +17,14 @@ final class ParagraphQuotationDirectionTests: XCTestCase {
     let citationURL = "https://example.com/reference?citationMarker=9F742443&citationTitle=Reference&citationA11yValue=Reference"
     for (name, opening, closing) in [("curly", "“", "”"), ("straight", "\"", "\"")] {
       let quotation = opening + sentence + closing
+      // Escape literal ASCII delimiters through the parser's default smart quotes.
+      // The rendered range below still requires the actual expected quotation.
+      let markdownOpening = name == "straight" ? "\\" + opening : opening
+      let markdownClosing = name == "straight" ? "\\" + closing : closing
       let source = """
       מקורות מאומתים 👋🏽:
 
-      1. **YIVO Encyclopedia** — \(opening)The Mir yeshiva was founded in 1815 by a wealthy householder, [Shemu’el Tiktinski](https://example.com/person)\(closing) [9F742443](\(citationURL))
+      1. **YIVO Encyclopedia** — \(markdownOpening)The Mir yeshiva was founded in 1815 by a wealthy householder, [Shemu’el Tiktinski](https://example.com/person)\(markdownClosing) [9F742443](\(citationURL))
 
       סיכום מאומת בעברית.
       """
@@ -32,6 +36,10 @@ final class ParagraphQuotationDirectionTests: XCTestCase {
       let quotationRange = originalText.range(of: quotation)
       let nameRange = originalText.range(of: "Shemu’el Tiktinski")
       let citationRange = originalText.range(of: "\u{FFFC}")
+      let parsedFixture = XCTAttachment(string: "kind=\(name)\nexpectedQuote=\(quotation)\nrendered=\(original.string)\nrenderedUTF16=\(Array(original.string.utf16))\nquotationRange=\(quotationRange)\nnameRange=\(nameRange)\ncitationRange=\(citationRange)")
+      parsedFixture.name = "quoted-native-\(name)-parsed-fixture"
+      parsedFixture.lifetime = .keepAlways
+      add(parsedFixture)
       guard quotationRange.location != NSNotFound, nameRange.location != NSNotFound,
             citationRange.location != NSNotFound else {
         return XCTFail("The original quoted text, linked name and inline citation must exist")
@@ -59,9 +67,11 @@ final class ParagraphQuotationDirectionTests: XCTestCase {
       XCTAssertEqual(style.alignment, .right)
 
       let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 740, height: 640))
+      window.overrideUserInterfaceStyle = .light
       let controller = UIViewController()
       window.rootViewController = controller
       let view = ParagraphUIView(frame: CGRect(x: 20, y: 20, width: 360, height: 560), textContainer: nil)
+      view.backgroundColor = .systemBackground
       var environment = EnvironmentValues()
       environment.markdownConfig = config
       environment.layoutDirection = .rightToLeft
@@ -91,8 +101,8 @@ final class ParagraphQuotationDirectionTests: XCTestCase {
         geometry.name = "quoted-native-\(name)-\(Int(width))-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
-        let image = UIGraphicsImageRenderer(bounds: view.bounds).image { _ in
-          view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+        let image = UIGraphicsImageRenderer(bounds: view.bounds).image { context in
+          view.layer.render(in: context.cgContext)
         }
         let screenshot = XCTAttachment(image: image)
         screenshot.name = "quoted-native-\(name)-\(Int(width))"
