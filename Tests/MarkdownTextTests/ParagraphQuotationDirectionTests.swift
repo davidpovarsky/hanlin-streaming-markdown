@@ -20,7 +20,7 @@ final class ParagraphQuotationDirectionTests: XCTestCase {
       let source = """
       מקורות מאומתים 👋🏽:
 
-      1. **YIVO Encyclopedia** — \(opening)The Mir yeshiva was founded in 1815 by a wealthy householder, [Shemu’el Tiktinski](https://example.com/person)\(closing) [source](\(citationURL))
+      1. **YIVO Encyclopedia** — \(opening)The Mir yeshiva was founded in 1815 by a wealthy householder, [Shemu’el Tiktinski](https://example.com/person)\(closing) [9F742443](\(citationURL))
 
       סיכום מאומת בעברית.
       """
