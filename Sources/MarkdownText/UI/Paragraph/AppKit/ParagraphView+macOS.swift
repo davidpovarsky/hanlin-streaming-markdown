@@ -3,7 +3,7 @@
 //  Licensed under the MIT License. See LICENSE in the project root for license information.
 //
 
-#if canImport(AppKit)
+#if canImport(AppKit) && !canImport(UIKit)
 import SwiftUI
 
 struct ParagraphView: NSViewRepresentable {
