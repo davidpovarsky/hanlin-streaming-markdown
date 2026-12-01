@@ -195,13 +195,31 @@ final class LaTexPreProcessorImpl: LaTexPreProcessor {
   func processInlineMath(input: String, rules: Set<MarkdownParseOption.LatexMatching>) -> String {
     var patterns: [String] = []
     if rules.contains(.inlineSlashBracket) { patterns.append(#"\\\((.+?)\\\)"#) }
-    if rules.contains(.inlineDollar) { patterns.append(#"(?<!\$)\$(?![\s$])([^\r\n$]*?[^\s$]|[^\s$])\$(?![\d$])"#) }
+    if rules.contains(.inlineDollar) {
+      patterns.append(#"(?<!\$)\$(?![\s$])((?:\\[^\r\n]|[^\\\r\n$])*?(?:\\[^\s\r\n]|[^\s\\$]))\$(?![\d$])"#)
+    }
     guard !patterns.isEmpty, let expression = try? NSRegularExpression(pattern: patterns.joined(separator: "|")) else { return input }
+    let inputRange = NSRange(input.startIndex..., in: input)
+    var searchRange = inputRange
+    var matches: [NSTextCheckingResult] = []
+    while searchRange.length > 0,
+          let match = expression.firstMatch(in: input, options: [.withTransparentBounds], range: searchRange) {
+      guard let range = Range(match.range, in: input) else { break }
+      let preceding = input[..<range.lowerBound].reversed().prefix { $0 == "\\" }.count
+      // Reject only the escaped opener, not the entire candidate. Its closing
+      // delimiter can be the opening delimiter of the next genuine formula.
+      let next: Int
+      if preceding.isMultiple(of: 2) {
+        matches.append(match)
+        next = NSMaxRange(match.range)
+      } else {
+        next = match.range.location + 1
+      }
+      searchRange = NSRange(location: next, length: NSMaxRange(inputRange) - next)
+    }
     var result = input
-    for match in expression.matches(in: input, range: NSRange(input.startIndex..., in: input)).reversed() {
+    for match in matches.reversed() {
       guard let range = Range(match.range, in: result) else { continue }
-      let preceding = result[..<range.lowerBound].reversed().prefix { $0 == "\\" }.count
-      guard preceding.isMultiple(of: 2) else { continue }
       guard let capture = (1..<match.numberOfRanges).first(where: { match.range(at: $0).location != NSNotFound }),
             let body = Range(match.range(at: capture), in: result) else { continue }
       let latex = String(result[body]).filteringUnsupportedSyntaxes()
