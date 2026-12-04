@@ -508,6 +508,114 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     }
   }
 
+
+  func testPublicRendererModifiersRetireRetainedNativeActionEnvironment() async throws {
+    continueAfterFailure = false
+    let parts: [MarkdownDocumentPart] = [
+      .init(id: "public-action"),
+      .init(id: "public-code", sourcePrefix: "public-code:",
+            markdown: "\n\n```action\nOriginal code action\n```\n")
+    ]
+    let document = await MarkdownDocumentParser().parse(parts: parts, config: config)
+    guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
+      return XCTFail("Expected the original continuous native document")
+    }
+    let window = try makeWindow(size: CGSize(width: 700, height: 900))
+    let controller = UIHostingController(rootView: AnyView(EmptyView()))
+    let embeddedProbe = AttachmentActionProbe()
+    let codeProbe = AttachmentActionProbe()
+    let embeddedLog = AttachmentActionLog()
+    let codeLog = AttachmentActionLog()
+    weak var embeddedOwner: AttachmentActionOwner?
+    weak var codeOwner: AttachmentActionOwner?
+    installPublicActionRenderers(in: controller, contents: contents,
+      embeddedProbe: embeddedProbe, codeProbe: codeProbe,
+      embeddedLog: embeddedLog, codeLog: codeLog) { embedded, code in
+        embeddedOwner = embedded
+        codeOwner = code
+      }
+    window.rootViewController = controller
+    window.makeKeyAndVisible()
+    defer {
+      controller.rootView = AnyView(EmptyView())
+      window.isHidden = true
+    }
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+
+    let view = try XCTUnwrap(paragraphViews(in: controller.view).first,
+      "The public modifiers must feed the original mounted ParagraphView")
+    await settleLayout(view)
+    let hosts = richHosts(in: view)
+    XCTAssertEqual(hosts.count, 2, "Both original embedded and code renderers must mount")
+    var attachments: [MarkdownRichBlockAttachment] = []
+    view.textStorage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: view.textStorage.length)) {
+      value, _, _ in
+      if let attachment = value as? MarkdownRichBlockAttachment { attachments.append(attachment) }
+    }
+    XCTAssertEqual(attachments.count, 2)
+    XCTAssertTrue(attachments.allSatisfy { $0.owner === view })
+    let embeddedButton = try XCTUnwrap(embeddedProbe.button)
+    let codeButton = try XCTUnwrap(codeProbe.button)
+    XCTAssertNotNil(embeddedOwner)
+    XCTAssertNotNil(codeOwner)
+    embeddedButton.sendActions(for: .touchUpInside)
+    codeButton.sendActions(for: .touchUpInside)
+    XCTAssertEqual(embeddedLog.calls, 1)
+    XCTAssertEqual(codeLog.calls, 1)
+
+    // Retire the actual public modifier parent. Keep the original paragraph,
+    // owned attachments, hosts and native controls alive as stale-call witnesses.
+    controller.rootView = AnyView(EmptyView())
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    XCTAssertNil(view.attachmentEnvironment, "Original ParagraphView dismantling must clear its environment")
+    XCTAssertTrue(hosts.allSatisfy { $0.subviews.isEmpty },
+      "Document teardown must release retained native content")
+    XCTAssertNil(embeddedOwner, "The retired public embedded renderer must release its action environment")
+    XCTAssertNil(codeOwner, "The retired public code renderer must release its action environment")
+    embeddedButton.sendActions(for: .touchUpInside)
+    codeButton.sendActions(for: .touchUpInside)
+    XCTAssertEqual(embeddedLog.calls, 1, "A retired embedded control must not dispatch into the old environment")
+    XCTAssertEqual(codeLog.calls, 1, "A retired code control must not dispatch into the old environment")
+    XCTAssertTrue(attachments.allSatisfy { $0.owner === view })
+  }
+
+  // Allocate owners synchronously at the real public modifier entry. The
+  // native representables and UIActions themselves keep these owners weak.
+  private func installPublicActionRenderers(in controller: UIHostingController<AnyView>,
+                                           contents: NSMutableAttributedString,
+                                           embeddedProbe: AttachmentActionProbe,
+                                           codeProbe: AttachmentActionProbe,
+                                           embeddedLog: AttachmentActionLog,
+                                           codeLog: AttachmentActionLog,
+                                           witness: (AttachmentActionOwner, AttachmentActionOwner) -> Void) {
+    let embeddedOwner = AttachmentActionOwner(log: embeddedLog)
+    let codeOwner = AttachmentActionOwner(log: codeLog)
+    witness(embeddedOwner, codeOwner)
+    controller.rootView = AnyView(
+      ParagraphView(contents: contents)
+        .environment(\.markdownConfig, config)
+        .markdownEmbeddedBlockRenderer { id in
+          guard id == "public-action" else { return nil }
+          return AnyView(RetainedActionButton(owner: embeddedOwner, probe: embeddedProbe))
+        }
+        .markdownCodeBlockRenderer { block in
+          guard block.language == "action" else { return nil }
+          return AnyView(RetainedActionButton(owner: codeOwner, probe: codeProbe))
+        }
+        .frame(width: 640, height: 240, alignment: .topLeading)
+    )
+  }
+
+  private func paragraphViews(in view: UIView) -> [ParagraphUIView] {
+    (view as? ParagraphUIView).map { [$0] } ?? view.subviews.flatMap { paragraphViews(in: $0) }
+  }
+
   private func makeWindow(size: CGSize) throws -> UIWindow {
     guard let scene = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })
