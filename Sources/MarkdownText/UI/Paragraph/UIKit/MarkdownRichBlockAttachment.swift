@@ -186,7 +186,15 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
       // A live text view can be measured before it enters a window. Teardown
       // clears the environment; window presence must not discard fresh geometry.
       guard let owner = self.owner, owner.attachmentEnvironment != nil else { return }
-      self.textLayoutManager?.invalidateLayout(for: NSTextRange(location: self.location))
+      // A location-only range is empty and does not invalidate this attachment.
+      // Use its one-character span in the actual content manager; a retired
+      // provider may no longer have a valid following location.
+      if let manager = self.textLayoutManager,
+         let content = manager.textContentManager,
+         let end = content.location(self.location, offsetBy: 1),
+         let range = NSTextRange(location: self.location, end: end) {
+        manager.invalidateLayout(for: range)
+      }
       owner.attachmentSizeDidChange()
     }
   }
