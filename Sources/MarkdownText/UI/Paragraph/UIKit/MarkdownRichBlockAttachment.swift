@@ -266,11 +266,26 @@ fileprivate final class MarkdownRichBlockLayoutCache {
   @discardableResult func store(_ newSize: CGSize) -> Bool { geometry.store(newSize) }
 }
 
+/// The host owns the original callbacks for one configuration. An externally
+/// retained native child may keep its SwiftUI environment after removal, so
+/// that environment forwards through weak references to this lifetime instead.
+@MainActor
+private final class MarkdownRichBlockRendererLifetime {
+  let embedded: MarkdownEmbeddedBlockRenderer?
+  let code: MarkdownCodeBlockRenderer?
+
+  init(environment: EnvironmentValues) {
+    embedded = environment.markdownEmbeddedBlockRenderer
+    code = environment.markdownCodeBlockRenderer
+  }
+}
+
 /// Its public type also gives gesture arbitration an explicit boundary for
 /// embedded buttons/links, without inspecting UIKit's private view hierarchy.
 final class MarkdownRichBlockHostView: UIView {
   private var content: (any UIView & UIContentView)?
   private var generation: UInt64 = 0
+  private var rendererLifetime: MarkdownRichBlockRendererLifetime?
   private var measuredContentSize = CGSize.zero
   private let geometryObservers = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
 
@@ -292,8 +307,21 @@ final class MarkdownRichBlockHostView: UIView {
 
   func update(block: MarkdownRenderable, environment: EnvironmentValues) {
     let generation = self.generation
+    let lifetime = MarkdownRichBlockRendererLifetime(environment: environment)
+    rendererLifetime = lifetime
+    var hostedEnvironment = environment
+    if lifetime.embedded != nil {
+      hostedEnvironment.markdownEmbeddedBlockRenderer = { [weak lifetime] id in
+        lifetime?.embedded?(id)
+      }
+    }
+    if lifetime.code != nil {
+      hostedEnvironment.markdownCodeBlockRenderer = { [weak lifetime] block in
+        lifetime?.code?(block)
+      }
+    }
     let configuration = UIHostingConfiguration {
-      MarkdownRichBlockContent(block: block, environment: environment) { [weak self] size in
+      MarkdownRichBlockContent(block: block, environment: hostedEnvironment) { [weak self] size in
         guard let self, self.generation == generation else { return }
         self.contentSizeChanged(size)
       }
@@ -316,6 +344,7 @@ final class MarkdownRichBlockHostView: UIView {
   }
 
   func clear() {
+    rendererLifetime = nil
     generation &+= 1
     measuredContentSize = .zero
     // A retained native control can outlive its removed hosting view. Replace

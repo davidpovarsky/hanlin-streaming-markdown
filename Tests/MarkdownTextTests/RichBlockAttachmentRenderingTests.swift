@@ -393,6 +393,121 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     func updateUIView(_ view: UIButton, context: Context) {}
   }
 
+  func testNestedRendererCallbacksRetireWithHostConfiguration() async throws {
+    continueAfterFailure = false
+    let window = try makeWindow(size: CGSize(width: 700, height: 900))
+    let controller = UIViewController()
+    window.rootViewController = controller
+    let host = MarkdownRichBlockHostView(frame: CGRect(x: 20, y: 20, width: 640, height: 80))
+    let probe = AttachmentRendererEnvironmentProbe()
+    let originalCalls = AttachmentRendererCalls()
+    installNestedRenderers(in: host, probe: probe, calls: originalCalls)
+    controller.view.addSubview(host)
+    window.makeKeyAndVisible()
+    defer {
+      host.clear()
+      window.isHidden = true
+    }
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+
+    // These are the callbacks actually inherited by the mounted native child.
+    // Keep that child and both callbacks alive through configuration retirement.
+    let native = try XCTUnwrap(probe.native)
+    let originalEmbedded = try XCTUnwrap(probe.embedded)
+    let originalCode = try XCTUnwrap(probe.code)
+    let code = MarkdownCodeBlock(id: "nested-code", language: "nested", code: "Actual payload", isFenceClosed: true)
+    let fallbackCode = MarkdownCodeBlock(id: "fallback-code", language: "unsupported", code: "Fallback")
+    XCTAssertNotNil(originalEmbedded("nested"))
+    XCTAssertNotNil(originalCode(code))
+    XCTAssertNil(originalEmbedded("fallback"), "The original embedded fallback must remain nil")
+    XCTAssertNil(originalCode(fallbackCode), "Unsupported code must retain the original nil fallback")
+    XCTAssertEqual(originalCalls.embeddedIDs, ["nested", "fallback"])
+    XCTAssertEqual(originalCalls.codeBlocks, [code, fallbackCode])
+
+    let replacementCalls = AttachmentRendererCalls()
+    installNestedRenderers(in: host, probe: probe, calls: replacementCalls)
+    XCTAssertNil(originalEmbedded("late"), "An old configuration must not invoke its retired renderer")
+    XCTAssertNil(originalCode(code))
+    XCTAssertEqual(originalCalls.embeddedIDs, ["nested", "fallback"])
+    XCTAssertEqual(originalCalls.codeBlocks, [code, fallbackCode])
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+
+    XCTAssertTrue(probe.native === native, "Refreshing renderers must preserve the mounted native child")
+    let currentEmbedded = try XCTUnwrap(probe.embedded)
+    let currentCode = try XCTUnwrap(probe.code)
+    XCTAssertNotNil(currentEmbedded("nested"))
+    XCTAssertNotNil(currentCode(code))
+    XCTAssertEqual(replacementCalls.embeddedIDs, ["nested"])
+    XCTAssertEqual(replacementCalls.codeBlocks, [code])
+
+    host.clear()
+    XCTAssertTrue(host.subviews.isEmpty)
+    XCTAssertNil(currentEmbedded("late"), "A retained native child's callback must retire with its host")
+    XCTAssertNil(currentCode(code))
+    XCTAssertNil(originalEmbedded("late"))
+    XCTAssertNil(originalCode(code))
+    XCTAssertEqual(replacementCalls.embeddedIDs, ["nested"])
+    XCTAssertEqual(replacementCalls.codeBlocks, [code])
+    XCTAssertTrue(probe.native === native)
+  }
+
+  private func installNestedRenderers(in host: MarkdownRichBlockHostView,
+                                      probe: AttachmentRendererEnvironmentProbe,
+                                      calls: AttachmentRendererCalls) {
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    environment.markdownEmbeddedBlockRenderer = { id in
+      if id == "outer" { return AnyView(NativeRendererEnvironmentProbe(probe: probe)) }
+      calls.embeddedIDs.append(id)
+      return id == "nested" ? AnyView(Text("Nested embedded content")) : nil
+    }
+    environment.markdownCodeBlockRenderer = { block in
+      calls.codeBlocks.append(block)
+      return block.language == "nested" ? AnyView(Text(block.code)) : nil
+    }
+    host.update(block: .embedded(id: "outer", selectionText: ""), environment: environment)
+  }
+
+  @MainActor
+  private final class AttachmentRendererCalls {
+    var embeddedIDs: [String] = []
+    var codeBlocks: [MarkdownCodeBlock] = []
+  }
+
+  @MainActor
+  private final class AttachmentRendererEnvironmentProbe {
+    weak var native: UIView?
+    var embedded: MarkdownEmbeddedBlockRenderer?
+    var code: MarkdownCodeBlockRenderer?
+  }
+
+  @MainActor
+  private struct NativeRendererEnvironmentProbe: UIViewRepresentable {
+    let probe: AttachmentRendererEnvironmentProbe
+
+    func makeUIView(context: Context) -> UIView {
+      let view = UIView()
+      probe.native = view
+      capture(context.environment)
+      return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+      capture(context.environment)
+    }
+
+    private func capture(_ environment: EnvironmentValues) {
+      probe.embedded = environment.markdownEmbeddedBlockRenderer
+      probe.code = environment.markdownCodeBlockRenderer
+    }
+  }
+
   private func makeWindow(size: CGSize) throws -> UIWindow {
     guard let scene = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })
