@@ -205,22 +205,54 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
   @MainActor fileprivate func recordContentSize(_ size: CGSize) -> Bool {
     guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return false }
     let measured = CGSize(width: size.width, height: max(1, size.height.rounded(.up)))
-    return layoutCache.store(measured)
+    let changed = layoutCache.store(measured)
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record(changed ? "provider.geometry.changed" : "provider.geometry.same", view: host, size: measured)
+    #endif
+    return changed
   }
 
   @MainActor fileprivate func scheduleLayoutInvalidation() {
-    guard !invalidationScheduled else { return }
+    guard !invalidationScheduled else {
+      #if DEBUG
+      MarkdownAttachmentDiagnostic.record("provider.invalidate.alreadyScheduled", view: host)
+      #endif
+      return
+    }
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("provider.invalidate.schedule", view: host)
+    #endif
     invalidationScheduled = true
     // Geometry changes arrive after SwiftUI layout. Defer invalidation to avoid
     // changing text layout recursively during an attachment's own measurement.
     Task { @MainActor [weak self] in
-      guard let self else { return }
+      guard let self else {
+        #if DEBUG
+        MarkdownAttachmentDiagnostic.record("provider.invalidate.retired")
+        #endif
+        return
+      }
+      #if DEBUG
+      MarkdownAttachmentDiagnostic.record("provider.invalidate.run.manager=\(self.textLayoutManager != nil)", view: self.host)
+      #endif
       self.invalidationScheduled = false
       // A live text view can be measured before it enters a window. Teardown
       // clears the environment; window presence must not discard fresh geometry.
-      guard let owner = self.owner, owner.attachmentEnvironment != nil else { return }
-      self.textLayoutManager?.invalidateLayout(for: NSTextRange(location: self.location))
+      guard let owner = self.owner, owner.attachmentEnvironment != nil else {
+        #if DEBUG
+        MarkdownAttachmentDiagnostic.record("provider.invalidate.noEnvironment", view: self.owner)
+        #endif
+        return
+      }
+      let range = NSTextRange(location: self.location)
+      #if DEBUG
+      MarkdownAttachmentDiagnostic.record("provider.invalidate.rangeEmpty=\(range.isEmpty)", view: owner)
+      #endif
+      self.textLayoutManager?.invalidateLayout(for: range)
       owner.attachmentSizeDidChange()
+      #if DEBUG
+      MarkdownAttachmentDiagnostic.record("provider.invalidate.ownerNotified", view: self.host)
+      #endif
     }
   }
 }
@@ -311,6 +343,9 @@ final class MarkdownRichBlockHostView: UIView {
           size.width > 0, size.height > 0 else { return }
     measuredContentSize = size
     let observers = geometryObservers.allObjects
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("host.geometry.observerCount=\(observers.count)", view: self, size: size)
+    #endif
     var changed = false
     for observer in observers { changed = observer.recordContentSize(size) || changed }
     // A transient measurement provider may disappear. Notify all surviving

@@ -316,15 +316,8 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     let probe = AttachmentActionProbe()
     let log = AttachmentActionLog()
     weak var environmentOwner: AttachmentActionOwner?
-    do {
-      let owner = AttachmentActionOwner(log: log)
+    installActionEnvironment(in: view, log: log, probe: probe) { owner in
       environmentOwner = owner
-      var environment = EnvironmentValues()
-      environment.markdownConfig = config
-      environment.markdownEmbeddedBlockRenderer = { _ in
-        AnyView(RetainedActionButton(owner: owner, probe: probe))
-      }
-      view.setAttachmentEnvironment(environment)
     }
     view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
     let layout = try XCTUnwrap(view.textLayoutManager)
@@ -372,6 +365,21 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertEqual(log.calls, 1, "A retired native control must not dispatch into the old environment")
     XCTAssertTrue(attachment.owner === view)
     XCTAssertNil(view.attachmentEnvironment)
+  }
+
+  // Allocate in a synchronous frame so the async test cannot keep local strong
+  // references to the owner or EnvironmentValues after the view releases them.
+  private func installActionEnvironment(in view: ParagraphUIView, log: AttachmentActionLog,
+                                        probe: AttachmentActionProbe,
+                                        witness: (AttachmentActionOwner) -> Void) {
+    let owner = AttachmentActionOwner(log: log)
+    witness(owner)
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    environment.markdownEmbeddedBlockRenderer = { _ in
+      AnyView(RetainedActionButton(owner: owner, probe: probe))
+    }
+    view.setAttachmentEnvironment(environment)
   }
 
   @MainActor
