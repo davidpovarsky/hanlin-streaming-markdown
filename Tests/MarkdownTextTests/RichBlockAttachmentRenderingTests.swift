@@ -253,7 +253,13 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
 
   @MainActor
   private final class AttachmentStateProbe: ObservableObject {
-    @Published var height: CGFloat = 44
+    @Published var height: CGFloat = 44 {
+      didSet {
+        #if DEBUG
+        print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.height=\(height)")
+        #endif
+      }
+    }
     weak var field: UITextField?
     var mountCount = 0
   }
@@ -263,7 +269,14 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     @ObservedObject var probe: AttachmentStateProbe
 
     var body: some View {
+      #if DEBUG
+      let _ = print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.body.height=\(probe.height)")
+      #endif
       RetainedNativeField(probe: probe).frame(height: probe.height)
+        #if DEBUG
+        .onAppear { print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.field.appear") }
+        .onDisappear { print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.field.disappear") }
+        #endif
     }
   }
 
@@ -279,7 +292,17 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
       return field
     }
 
-    func updateUIView(_ view: UITextField, context: Context) {}
+    func updateUIView(_ view: UITextField, context: Context) {
+      #if DEBUG
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.field.update height=\(probe.height) bounds=\(view.bounds.size)")
+      #endif
+    }
+
+    static func dismantleUIView(_ view: UITextField, coordinator: ()) {
+      #if DEBUG
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.field.dismantle")
+      #endif
+    }
   }
 
 
@@ -361,6 +384,11 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     let log: AttachmentActionLog
     init(log: AttachmentActionLog) { self.log = log }
     func dispatch() { log.calls += 1 }
+    deinit {
+      #if DEBUG
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.actionOwner.deinit")
+      #endif
+    }
   }
 
   @MainActor
@@ -381,7 +409,17 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
       return button
     }
 
-    func updateUIView(_ view: UIButton, context: Context) {}
+    func updateUIView(_ view: UIButton, context: Context) {
+      #if DEBUG
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.button.update bounds=\(view.bounds.size)")
+      #endif
+    }
+
+    static func dismantleUIView(_ view: UIButton, coordinator: ()) {
+      #if DEBUG
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.button.dismantle")
+      #endif
+    }
   }
 
   private func makeWindow(size: CGSize) throws -> UIWindow {

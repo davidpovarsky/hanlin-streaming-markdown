@@ -4,6 +4,36 @@
 import SwiftUI
 import UIKit
 
+#if DEBUG
+/// Finite diagnostics for the original hosted regression only. No content or URLs.
+@MainActor
+fileprivate enum MarkdownAttachmentDiagnostic {
+  private static var remaining = 300
+
+  static func record(_ event: String, view: UIView? = nil, size: CGSize = .zero,
+                     measured: CGSize = .zero, supports: Int = -1, phase: ScenePhase? = nil) {
+    guard remaining > 0 else { return }
+    remaining -= 1
+    var responder: UIResponder? = view
+    var controller: UIViewController?
+    for _ in 0..<32 {
+      guard let current = responder else { break }
+      if let value = current as? UIViewController { controller = value; break }
+      responder = current.next
+    }
+    let phaseValue: Int
+    switch phase {
+    case .active?: phaseValue = 1
+    case .inactive?: phaseValue = 2
+    case .background?: phaseValue = 3
+    default: phaseValue = 0
+    }
+    let bounds = view?.bounds.size ?? .zero
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC event=\(event) view=\(view.map { String(describing: ObjectIdentifier($0)) } ?? "nil") bounds=\(bounds.width),\(bounds.height) size=\(size.width),\(size.height) measured=\(measured.width),\(measured.height) window=\(view?.window != nil) parent=\(controller.map { String(describing: type(of: $0)) } ?? "nil") supports=\(supports) phase=\(phaseValue)")
+  }
+}
+#endif
+
 /// Canonical parser attachments are immutable. A native text view creates its
 /// own weakly owned copy only when that attachment enters the changed tail.
 final class MarkdownRichBlockAttachment: NSTextAttachment {
@@ -152,6 +182,9 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
     let fallbackWidth = owner?.bounds.width ?? 1
     let width = max(1, proposedWidth.isFinite && proposedWidth > 0 ? proposedWidth : fallbackWidth)
     let measured = host?.fittingSize(width: width) ?? CGSize(width: width, height: 1)
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("provider.measure", view: host, size: CGSize(width: width, height: 0), measured: measured)
+    #endif
     let height = measured.height.isFinite ? max(1, measured.height.rounded(.up)) : 1
     let size = CGSize(width: width, height: height)
     let changed = layoutCache.store(size)
@@ -271,6 +304,9 @@ final class MarkdownRichBlockHostView: UIView {
   }
 
   private func contentSizeChanged(_ size: CGSize) {
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("host.geometry", view: self, size: size, measured: measuredContentSize)
+    #endif
     guard content != nil, size.width.isFinite, size.height.isFinite,
           size.width > 0, size.height > 0 else { return }
     measuredContentSize = size
@@ -283,6 +319,9 @@ final class MarkdownRichBlockHostView: UIView {
   }
 
   func update(block: MarkdownRenderable, environment: EnvironmentValues) {
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("host.update", view: self, measured: measuredContentSize, phase: environment.scenePhase)
+    #endif
     let generation = self.generation
     let configuration = UIHostingConfiguration {
       MarkdownRichBlockContent(block: block, environment: environment) { [weak self] size in
@@ -308,19 +347,33 @@ final class MarkdownRichBlockHostView: UIView {
   }
 
   func clear() {
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("host.clear.before", view: self, measured: measuredContentSize)
+    #endif
     generation &+= 1
     measuredContentSize = .zero
     // A retained native control can outlive its removed hosting view. Replace
     // the same configuration Content type before detaching so that its SwiftUI
     // subtree releases the renderer environment and action owner as well.
-    content?.configuration = UIHostingConfiguration {
+    let clearedConfiguration = UIHostingConfiguration {
       MarkdownRichBlockContent(block: nil, environment: nil, sizeChanged: { _ in })
     }.margins(.all, 0).minSize(width: 0, height: 0)
+    #if DEBUG
+    let compatible = content?.supports?(clearedConfiguration)
+    MarkdownAttachmentDiagnostic.record("host.clear.support", view: content, supports: compatible.map { $0 ? 1 : 0 } ?? -1)
+    #endif
+    content?.configuration = clearedConfiguration
     content?.removeFromSuperview()
     content = nil
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("host.clear.after", view: self)
+    #endif
   }
 
   func fittingSize(width: CGFloat) -> CGSize {
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("host.fit", view: self, size: CGSize(width: width, height: 0), measured: measuredContentSize)
+    #endif
     guard let content else { return CGSize(width: width, height: 1) }
     // SwiftUI reports the actual laid-out size after an asynchronous update.
     // A fresh TextKit measurement must not replace it with a cached compressed
@@ -330,6 +383,9 @@ final class MarkdownRichBlockHostView: UIView {
     }
     let size = content.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
       withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+    #if DEBUG
+    MarkdownAttachmentDiagnostic.record("host.fit.intrinsic", view: content, size: size, measured: measuredContentSize)
+    #endif
     return CGSize(width: width, height: max(1, size.height))
   }
 }
@@ -340,6 +396,9 @@ private struct MarkdownRichBlockContent: View {
   let sizeChanged: @MainActor (CGSize) -> Void
 
   var body: some View {
+    #if DEBUG
+    let _ = MarkdownAttachmentDiagnostic.record("content.body", supports: block == nil ? 0 : 1, phase: environment?.scenePhase)
+    #endif
     if let block, let environment {
       SingleBlockView(renderable: block)
         .environment(\.self, environment)
@@ -348,6 +407,10 @@ private struct MarkdownRichBlockContent: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { sizeChanged($0) }
+        #if DEBUG
+        .onAppear { MarkdownAttachmentDiagnostic.record("content.appear", phase: environment.scenePhase) }
+        .onDisappear { MarkdownAttachmentDiagnostic.record("content.disappear", phase: environment.scenePhase) }
+        #endif
     }
   }
 }
