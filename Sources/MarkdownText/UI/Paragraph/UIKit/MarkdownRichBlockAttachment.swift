@@ -263,6 +263,7 @@ fileprivate final class MarkdownRichBlockLayoutCache {
 final class MarkdownRichBlockHostView: UIView {
   private var content: (any UIView & UIContentView)?
   private var generation: UInt64 = 0
+  private var measuredContentSize = CGSize.zero
   private let geometryObservers = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
 
   fileprivate func observeGeometry(_ provider: MarkdownRichBlockViewProvider) {
@@ -270,7 +271,9 @@ final class MarkdownRichBlockHostView: UIView {
   }
 
   private func contentSizeChanged(_ size: CGSize) {
-    guard content != nil else { return }
+    guard content != nil, size.width.isFinite, size.height.isFinite,
+          size.width > 0, size.height > 0 else { return }
+    measuredContentSize = size
     let observers = geometryObservers.allObjects
     var changed = false
     for observer in observers { changed = observer.recordContentSize(size) || changed }
@@ -306,12 +309,25 @@ final class MarkdownRichBlockHostView: UIView {
 
   func clear() {
     generation &+= 1
+    measuredContentSize = .zero
+    // A retained native control can outlive its removed hosting view. Replace
+    // the same configuration Content type before detaching so that its SwiftUI
+    // subtree releases the renderer environment and action owner as well.
+    content?.configuration = UIHostingConfiguration {
+      MarkdownRichBlockContent(block: nil, environment: nil, sizeChanged: { _ in })
+    }.margins(.all, 0).minSize(width: 0, height: 0)
     content?.removeFromSuperview()
     content = nil
   }
 
   func fittingSize(width: CGFloat) -> CGSize {
     guard let content else { return CGSize(width: width, height: 1) }
+    // SwiftUI reports the actual laid-out size after an asynchronous update.
+    // A fresh TextKit measurement must not replace it with a cached compressed
+    // intrinsic size. New widths still require their own initial measurement.
+    if abs(measuredContentSize.width - width) <= 0.5, measuredContentSize.height > 0 {
+      return CGSize(width: width, height: measuredContentSize.height)
+    }
     let size = content.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
       withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
     return CGSize(width: width, height: max(1, size.height))
@@ -319,18 +335,20 @@ final class MarkdownRichBlockHostView: UIView {
 }
 
 private struct MarkdownRichBlockContent: View {
-  let block: MarkdownRenderable
-  let environment: EnvironmentValues
+  let block: MarkdownRenderable?
+  let environment: EnvironmentValues?
   let sizeChanged: @MainActor (CGSize) -> Void
 
   var body: some View {
-    SingleBlockView(renderable: block)
-      .environment(\.self, environment)
-      .environment(\.markdownIsRichAttachment, true)
-      .environment(\.markdownLongPressPreview, nil)
-      .fixedSize(horizontal: false, vertical: true)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .onGeometryChange(for: CGSize.self) { $0.size } action: { sizeChanged($0) }
+    if let block, let environment {
+      SingleBlockView(renderable: block)
+        .environment(\.self, environment)
+        .environment(\.markdownIsRichAttachment, true)
+        .environment(\.markdownLongPressPreview, nil)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { sizeChanged($0) }
+    }
   }
 }
 #endif
