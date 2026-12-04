@@ -143,6 +143,145 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertNotNil(view.textLayoutManager)
   }
 
+
+  func testAsyncEmbeddedStateSurvivesProviderReplacementAndDocumentRelayout() async throws {
+    continueAfterFailure = false
+    let parser = MarkdownDocumentParser()
+    let parts: [MarkdownDocumentPart] = [
+      .init(id: "stateful"),
+      .init(id: "tail", sourcePrefix: "tail:", markdown: "After the embedded field.")
+    ]
+    let document = await parser.parse(parts: parts, config: config)
+    guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
+      return XCTFail("Expected the original continuous native document")
+    }
+    let window = try makeWindow(size: CGSize(width: 700, height: 900))
+    let controller = UIViewController()
+    window.rootViewController = controller
+    let view = ParagraphUIView(frame: CGRect(x: 20, y: 20, width: 640, height: 420), textContainer: nil)
+    let sibling = ParagraphUIView(frame: CGRect(x: 20, y: 480, width: 640, height: 360), textContainer: nil)
+    let probe = AttachmentStateProbe()
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    environment.markdownEmbeddedBlockRenderer = { _ in AnyView(StatefulAttachmentField(probe: probe)) }
+    view.setAttachmentEnvironment(environment)
+    view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
+    controller.view.addSubview(view)
+    window.makeKeyAndVisible()
+    defer {
+      view.setAttachmentEnvironment(nil)
+      sibling.setAttachmentEnvironment(nil)
+      window.isHidden = true
+    }
+    await settleLayout(view)
+
+    let field = try XCTUnwrap(probe.field)
+    let draft = "Unsubmitted native draft — טיוטה"
+    // Keep this value in the real control only. An external model restoring it
+    // after remount would hide the lifetime regression being exercised here.
+    field.text = draft
+    let host = try XCTUnwrap(richHosts(in: view).first)
+    XCTAssertEqual(probe.mountCount, 1)
+    XCTAssertEqual(richHosts(in: view).count, 1)
+    let layout = try XCTUnwrap(view.textLayoutManager)
+    let content = try XCTUnwrap(layout.textContentManager)
+    let attachment = try XCTUnwrap(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment)
+    XCTAssertTrue(attachment.owner === view)
+
+    // Ask the same public TextKit attachment for another provider, as viewport
+    // layout may do. Reading its view lets the framework call loadView; the test
+    // never invokes that framework entry point directly.
+    let replacement = try XCTUnwrap(attachment.viewProvider(for: view,
+      location: content.documentRange.location, textContainer: view.textContainer))
+    let replacementHost = try XCTUnwrap(replacement.view as? MarkdownRichBlockHostView)
+    XCTAssertTrue(replacementHost === host,
+                  "Replacing TextKit's provider must retain the original stateful hosted view")
+    XCTAssertTrue(probe.field === field)
+    XCTAssertEqual(field.text, draft)
+    XCTAssertEqual(probe.mountCount, 1)
+
+    for (width, height) in [(CGFloat(320), CGFloat(148)), (640, 92)] {
+      await Task.yield()
+      probe.height = height
+      view.frame.size.width = width
+      layout.invalidateLayout(for: content.documentRange)
+      await settleLayout(view)
+      XCTAssertTrue(probe.field === field, "Geometry changes must not replace an edited native control")
+      XCTAssertEqual(field.text, draft)
+      XCTAssertEqual(probe.mountCount, 1)
+      XCTAssertEqual(richHosts(in: view).count, 1)
+      XCTAssertGreaterThanOrEqual(host.bounds.height, height,
+                                  "Asynchronous content must receive its measured height")
+      XCTAssertGreaterThan(host.bounds.width, width * 0.8)
+    }
+
+    XCTAssertTrue(view.becomeFirstResponder())
+    let selection = (view.text as NSString).range(of: "After")
+    XCTAssertNotEqual(selection.location, NSNotFound)
+    view.selectedRange = selection
+    let appended = await parser.parse(parts: [
+      parts[0], .init(id: "tail", sourcePrefix: "tail:", markdown: "After the embedded field. More streamed text.")
+    ], config: config)
+    guard case .paragraph(_, let updated)? = appended.selectionRenderables?.first else {
+      return XCTFail("Expected the original appended continuous document")
+    }
+    view.setParagraphContents(NSMutableAttributedString(attributedString: updated), animatedByWord: false)
+    await settleLayout(view)
+    XCTAssertEqual(view.selectedRange, selection)
+    XCTAssertTrue(probe.field === field)
+    XCTAssertEqual(field.text, draft)
+    XCTAssertEqual(probe.mountCount, 1)
+
+    let siblingProbe = AttachmentStateProbe()
+    var siblingEnvironment = environment
+    siblingEnvironment.markdownEmbeddedBlockRenderer = { _ in
+      AnyView(StatefulAttachmentField(probe: siblingProbe))
+    }
+    sibling.setAttachmentEnvironment(siblingEnvironment)
+    sibling.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
+    controller.view.addSubview(sibling)
+    await settleLayout(sibling)
+    let siblingField = try XCTUnwrap(siblingProbe.field)
+    XCTAssertFalse(siblingField === field, "Independent documents must never share a mounted control")
+    XCTAssertEqual(siblingField.text, "Initial value")
+    XCTAssertEqual(siblingProbe.mountCount, 1)
+    XCTAssertEqual(field.text, draft)
+    XCTAssertTrue(richHosts(in: view).first === host)
+    XCTAssertFalse(richHosts(in: sibling).first === host)
+  }
+
+  @MainActor
+  private final class AttachmentStateProbe: ObservableObject {
+    @Published var height: CGFloat = 44
+    weak var field: UITextField?
+    var mountCount = 0
+  }
+
+  @MainActor
+  private struct StatefulAttachmentField: View {
+    @ObservedObject var probe: AttachmentStateProbe
+
+    var body: some View {
+      RetainedNativeField(probe: probe).frame(height: probe.height)
+    }
+  }
+
+  @MainActor
+  private struct RetainedNativeField: UIViewRepresentable {
+    let probe: AttachmentStateProbe
+
+    func makeUIView(context: Context) -> UITextField {
+      let field = UITextField()
+      field.text = "Initial value"
+      probe.field = field
+      probe.mountCount += 1
+      return field
+    }
+
+    func updateUIView(_ view: UITextField, context: Context) {}
+  }
+
   private func makeWindow(size: CGSize) throws -> UIWindow {
     guard let scene = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })
