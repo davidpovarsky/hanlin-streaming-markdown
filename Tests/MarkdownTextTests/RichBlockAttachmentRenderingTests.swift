@@ -616,6 +616,159 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     (view as? ParagraphUIView).map { [$0] } ?? view.subviews.flatMap { paragraphViews(in: $0) }
   }
 
+
+  func testPublicRendererModifierUpdatesStayLocalToMountedParent() async throws {
+    continueAfterFailure = false
+    let window = try makeWindow(size: CGSize(width: 700, height: 900))
+    let container = UIViewController()
+    let first = UIHostingController(rootView: AnyView(EmptyView()))
+    let sibling = UIHostingController(rootView: AnyView(EmptyView()))
+    let firstProbe = PublicRendererEnvironmentProbe()
+    let siblingProbe = PublicRendererEnvironmentProbe()
+    let originalCalls = AttachmentRendererCalls()
+    let siblingCalls = AttachmentRendererCalls()
+    installPublicRendererCallbacks(in: first, probe: firstProbe, calls: originalCalls, witness: "original")
+    installPublicRendererCallbacks(in: sibling, probe: siblingProbe, calls: siblingCalls, witness: "sibling")
+    window.rootViewController = container
+    for (index, controller) in [first, sibling].enumerated() {
+      container.addChild(controller)
+      controller.view.frame = CGRect(x: 20, y: 20 + index * 200, width: 640, height: 160)
+      container.view.addSubview(controller.view)
+      controller.didMove(toParent: container)
+    }
+    window.makeKeyAndVisible()
+    defer {
+      first.rootView = AnyView(EmptyView())
+      sibling.rootView = AnyView(EmptyView())
+      window.isHidden = true
+    }
+    for _ in 0..<8 {
+      container.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    let firstNative = try XCTUnwrap(firstProbe.native)
+    let siblingNative = try XCTUnwrap(siblingProbe.native)
+    let originalEmbedded = try XCTUnwrap(firstProbe.embedded)
+    let originalCode = try XCTUnwrap(firstProbe.code)
+    let siblingEmbedded = try XCTUnwrap(siblingProbe.embedded)
+    let siblingCode = try XCTUnwrap(siblingProbe.code)
+    let code = MarkdownCodeBlock(id: "public-code", language: "live", code: "Original payload", isFenceClosed: true)
+    XCTAssertEqual(firstProbe.witness, "original")
+    XCTAssertEqual(siblingProbe.witness, "sibling")
+    XCTAssertNotNil(originalEmbedded("live"))
+    XCTAssertNotNil(originalCode(code))
+    XCTAssertNotNil(siblingEmbedded("live"))
+    XCTAssertNotNil(siblingCode(code))
+    XCTAssertEqual(originalCalls.embeddedIDs, ["live"])
+    XCTAssertEqual(originalCalls.codeBlocks, [code])
+
+    let replacementCalls = AttachmentRendererCalls()
+    installPublicRendererCallbacks(in: first, probe: firstProbe, calls: replacementCalls, witness: "replacement")
+    for _ in 0..<8 {
+      container.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    XCTAssertTrue(firstProbe.native === firstNative, "Modifier updates must preserve the original native child")
+    XCTAssertTrue(siblingProbe.native === siblingNative)
+    XCTAssertEqual(firstProbe.witness, "replacement", "Arbitrary client environment must continue to propagate")
+    XCTAssertEqual(siblingProbe.witness, "sibling")
+    XCTAssertNil(originalEmbedded("retired"))
+    XCTAssertNil(originalCode(code))
+    XCTAssertEqual(originalCalls.embeddedIDs, ["live"])
+    XCTAssertEqual(originalCalls.codeBlocks, [code])
+    let replacementEmbedded = try XCTUnwrap(firstProbe.embedded)
+    let replacementCode = try XCTUnwrap(firstProbe.code)
+    XCTAssertNotNil(replacementEmbedded("live"))
+    XCTAssertNotNil(replacementCode(code))
+
+    // The inner nil modifier must mask a still-installed outer renderer.
+    installPublicRendererCallbacks(in: first, probe: firstProbe, calls: replacementCalls,
+                                   witness: "masked", maskEmbedded: true)
+    for _ in 0..<8 {
+      container.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    XCTAssertTrue(firstProbe.native === firstNative)
+    XCTAssertNil(firstProbe.embedded)
+    XCTAssertNil(replacementEmbedded("retired"))
+    XCTAssertNil(replacementCode(code))
+    let maskedCode = try XCTUnwrap(firstProbe.code)
+    XCTAssertNotNil(maskedCode(code))
+    XCTAssertEqual(replacementCalls.embeddedIDs, ["live"], "Nil must not expose the outer renderer")
+    XCTAssertEqual(replacementCalls.codeBlocks, [code, code])
+
+    first.rootView = AnyView(EmptyView())
+    for _ in 0..<8 {
+      container.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    XCTAssertNil(maskedCode(code))
+    XCTAssertNotNil(siblingEmbedded("live"), "Retiring one parent must leave its mounted sibling live")
+    XCTAssertNotNil(siblingCode(code))
+    XCTAssertTrue(siblingProbe.native === siblingNative)
+    XCTAssertEqual(siblingCalls.embeddedIDs, ["live", "live"])
+    XCTAssertEqual(siblingCalls.codeBlocks, [code, code])
+    XCTAssertEqual(replacementCalls.codeBlocks, [code, code])
+  }
+
+  private func installPublicRendererCallbacks(in controller: UIHostingController<AnyView>,
+                                              probe: PublicRendererEnvironmentProbe,
+                                              calls: AttachmentRendererCalls,
+                                              witness: String,
+                                              maskEmbedded: Bool = false) {
+    let embedded: MarkdownEmbeddedBlockRenderer?
+    if maskEmbedded {
+      embedded = nil
+    } else {
+      embedded = { id in
+        calls.embeddedIDs.append(id)
+        return id == "live" ? AnyView(Text("Live embedded renderer")) : nil
+      }
+    }
+    controller.rootView = AnyView(
+      PublicRendererNativeProbe(probe: probe)
+        .markdownEmbeddedBlockRenderer(embedded)
+        .markdownEmbeddedBlockRenderer { id in
+          calls.embeddedIDs.append("unexpected-ancestor-\(id)")
+          return AnyView(Text("Ancestor must be masked"))
+        }
+        .markdownCodeBlockRenderer { block in
+          calls.codeBlocks.append(block)
+          return block.language == "live" ? AnyView(Text(block.code)) : nil
+        }
+        .environment(\.publicRendererWitness, witness)
+        .frame(width: 640, height: 100)
+    )
+  }
+
+  @MainActor
+  private final class PublicRendererEnvironmentProbe {
+    weak var native: UIView?
+    var embedded: MarkdownEmbeddedBlockRenderer?
+    var code: MarkdownCodeBlockRenderer?
+    var witness = ""
+  }
+
+  @MainActor
+  private struct PublicRendererNativeProbe: UIViewRepresentable {
+    let probe: PublicRendererEnvironmentProbe
+
+    func makeUIView(context: Context) -> UIView {
+      let view = UIView()
+      probe.native = view
+      capture(context.environment)
+      return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { capture(context.environment) }
+
+    private func capture(_ environment: EnvironmentValues) {
+      probe.embedded = environment.markdownEmbeddedBlockRenderer
+      probe.code = environment.markdownCodeBlockRenderer
+      probe.witness = environment.publicRendererWitness
+    }
+  }
+
   private func makeWindow(size: CGSize) throws -> UIWindow {
     guard let scene = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })
@@ -643,4 +796,15 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     }
   }
 }
+private struct PublicRendererWitnessKey: EnvironmentKey {
+  static let defaultValue = ""
+}
+
+private extension EnvironmentValues {
+  var publicRendererWitness: String {
+    get { self[PublicRendererWitnessKey.self] }
+    set { self[PublicRendererWitnessKey.self] = newValue }
+  }
+}
+
 #endif

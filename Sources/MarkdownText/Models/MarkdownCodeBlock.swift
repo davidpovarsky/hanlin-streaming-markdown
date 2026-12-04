@@ -49,6 +49,6 @@ extension EnvironmentValues {
 extension View {
   /// Render selected code languages at the AST's existing code-block boundary.
   public func markdownCodeBlockRenderer(_ renderer: @escaping MarkdownCodeBlockRenderer) -> some View {
-    environment(\.markdownCodeBlockRenderer, renderer)
+    modifier(MarkdownRendererModifier(keyPath: \.markdownCodeBlockRenderer, renderer: renderer))
   }
 }
