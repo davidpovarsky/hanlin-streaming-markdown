@@ -430,6 +430,76 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     }
   }
 
+
+  #if DEBUG
+  // A diagnostic-only causal witness. The existing regression cases above keep
+  // their assertions, timeouts, and strong-owner representable unchanged.
+  func testDiagnosticRetainedNativeButtonOwnership() async throws {
+    continueAfterFailure = false
+    let document = await MarkdownDocumentParser().parse(parts: [.init(id: "action")], config: config)
+    guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
+      return XCTFail("Expected the original continuous native document")
+    }
+    let view = ParagraphUIView(frame: CGRect(x: 0, y: 0, width: 640, height: 200), textContainer: nil)
+    let probe = AttachmentActionProbe()
+    let log = AttachmentActionLog()
+    weak var environmentOwner: AttachmentActionOwner?
+    installActionEnvironment(in: view, log: log, probe: probe) { owner in
+      environmentOwner = owner
+    }
+    view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
+    let layout = try XCTUnwrap(view.textLayoutManager)
+    let content = try XCTUnwrap(layout.textContentManager)
+    let attachment = try XCTUnwrap(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment)
+    weak var transientProvider: NSTextAttachmentViewProvider?
+    let host = try autoreleasepool {
+      let provider = try XCTUnwrap(attachment.viewProvider(for: view,
+        location: content.documentRange.location, textContainer: view.textContainer))
+      transientProvider = provider
+      return try XCTUnwrap(provider.view as? MarkdownRichBlockHostView)
+    }
+    XCTAssertNil(transientProvider, "The causal witness requires the temporary provider to retire")
+
+    let window = try makeWindow(size: CGSize(width: 700, height: 900))
+    let controller = UIViewController()
+    window.rootViewController = controller
+    host.frame = CGRect(x: 20, y: 20, width: 640, height: 80)
+    controller.view.addSubview(host)
+    window.makeKeyAndVisible()
+    defer {
+      view.setAttachmentEnvironment(nil)
+      window.isHidden = true
+    }
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    // Only this synchronous holder receives a strong native button. No native
+    // button local or returned closure enters the async test frame.
+    let holder = try DiagnosticNativeButtonHolder(probe: probe)
+    defer { holder.release() }
+    holder.sendAction()
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.beforeClear ownerAlive=\(environmentOwner != nil) buttonAlive=\(probe.button != nil) calls=\(log.calls)")
+    view.setAttachmentEnvironment(nil)
+    for _ in 0..<8 { try await Task.sleep(for: .milliseconds(25)) }
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.heldAfterClear ownerAlive=\(environmentOwner != nil) buttonAlive=\(probe.button != nil) retiredContentAlive=\(host.diagnosticRetiredContentIsAlive) calls=\(log.calls)")
+    holder.sendAction()
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.staleAction calls=\(log.calls)")
+    holder.release()
+    for _ in 0..<8 { try await Task.sleep(for: .milliseconds(25)) }
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.afterButtonRelease ownerAlive=\(environmentOwner != nil) buttonAlive=\(probe.button != nil) retiredContentAlive=\(host.diagnosticRetiredContentIsAlive) calls=\(log.calls)")
+  }
+
+  @MainActor
+  private final class DiagnosticNativeButtonHolder {
+    private var button: UIButton?
+    init(probe: AttachmentActionProbe) throws { button = try XCTUnwrap(probe.button) }
+    func sendAction() { button?.sendActions(for: .touchUpInside) }
+    func release() { button = nil }
+  }
+  #endif
+
   private func makeWindow(size: CGSize) throws -> UIWindow {
     guard let scene = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })

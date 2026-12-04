@@ -327,6 +327,10 @@ fileprivate final class MarkdownRichBlockLayoutCache {
 /// embedded buttons/links, without inspecting UIKit's private view hierarchy.
 final class MarkdownRichBlockHostView: UIView {
   private var content: (any UIView & UIContentView)?
+  #if DEBUG
+  private weak var diagnosticRetiredContent: UIView?
+  var diagnosticRetiredContentIsAlive: Bool { diagnosticRetiredContent != nil }
+  #endif
   private var generation: UInt64 = 0
   private var measuredContentSize = CGSize.zero
   private let geometryObservers = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
@@ -384,6 +388,7 @@ final class MarkdownRichBlockHostView: UIView {
   func clear() {
     #if DEBUG
     MarkdownAttachmentDiagnostic.record("host.clear.before", view: self, measured: measuredContentSize)
+    diagnosticRetiredContent = content
     #endif
     generation &+= 1
     measuredContentSize = .zero
