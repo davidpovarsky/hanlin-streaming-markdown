@@ -359,7 +359,7 @@ final class MarkdownRichBlockHostView: UIView {
       MarkdownRichBlockContent(block: nil, environment: nil, sizeChanged: { _ in })
     }.margins(.all, 0).minSize(width: 0, height: 0)
     #if DEBUG
-    let compatible = content?.supports?(clearedConfiguration)
+    let compatible = content?.supports(clearedConfiguration)
     MarkdownAttachmentDiagnostic.record("host.clear.support", view: content, supports: compatible.map { $0 ? 1 : 0 } ?? -1)
     #endif
     content?.configuration = clearedConfiguration
