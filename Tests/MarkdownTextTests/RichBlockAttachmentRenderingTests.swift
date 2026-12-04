@@ -293,15 +293,8 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     let probe = AttachmentActionProbe()
     let log = AttachmentActionLog()
     weak var environmentOwner: AttachmentActionOwner?
-    do {
-      let owner = AttachmentActionOwner(log: log)
+    installActionEnvironment(in: view, log: log, probe: probe) { owner in
       environmentOwner = owner
-      var environment = EnvironmentValues()
-      environment.markdownConfig = config
-      environment.markdownEmbeddedBlockRenderer = { _ in
-        AnyView(RetainedActionButton(owner: owner, probe: probe))
-      }
-      view.setAttachmentEnvironment(environment)
     }
     view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
     let layout = try XCTUnwrap(view.textLayoutManager)
@@ -351,6 +344,22 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertNil(view.attachmentEnvironment)
   }
 
+  // Keep the only strong action owner in the renderer environment. The native
+  // button is intentionally retained after teardown and must not own this value.
+  // A synchronous allocation frame also excludes async-local lifetime extension.
+  private func installActionEnvironment(in view: ParagraphUIView, log: AttachmentActionLog,
+                                        probe: AttachmentActionProbe,
+                                        witness: (AttachmentActionOwner) -> Void) {
+    let owner = AttachmentActionOwner(log: log)
+    witness(owner)
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    environment.markdownEmbeddedBlockRenderer = { _ in
+      AnyView(RetainedActionButton(owner: owner, probe: probe))
+    }
+    view.setAttachmentEnvironment(environment)
+  }
+
   @MainActor
   private final class AttachmentActionLog {
     var calls = 0
@@ -370,7 +379,7 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
 
   @MainActor
   private struct RetainedActionButton: UIViewRepresentable {
-    let owner: AttachmentActionOwner
+    weak var owner: AttachmentActionOwner?
     let probe: AttachmentActionProbe
 
     func makeUIView(context: Context) -> UIButton {
