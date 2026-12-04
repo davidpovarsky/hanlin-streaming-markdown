@@ -283,19 +283,95 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
   }
 
 
-  func testRetiringLastProviderClearsRetainedEnvironmentAndActions() async throws {
+  /// Raw EnvironmentValues copies retain their value history (diagnostic E).
+  /// Exercise action retirement through the original public modifier entry while
+  /// the same paragraph/document stays mounted; it must retain its other values.
+  func testRemovingPublicRendererReleasesActionsInMountedParagraph() async throws {
+    continueAfterFailure = false
+    let document = await MarkdownDocumentParser().parse(parts: [.init(id: "action")], config: config)
+    guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
+      return XCTFail("Expected the original continuous native document")
+    }
+    let window = try makeWindow(size: CGSize(width: 700, height: 900))
+    let controller = UIHostingController(rootView: AnyView(EmptyView()))
+    let probe = AttachmentActionProbe()
+    let log = AttachmentActionLog()
+    weak var environmentOwner: AttachmentActionOwner?
+    installPublicActionRenderer(in: controller, contents: contents, enabled: true,
+                                log: log, probe: probe) { environmentOwner = $0 }
+    window.rootViewController = controller
+    window.makeKeyAndVisible()
+    defer {
+      controller.rootView = AnyView(EmptyView())
+      window.isHidden = true
+    }
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    let view = try XCTUnwrap(paragraphViews(in: controller.view).first)
+    await settleLayout(view)
+    let attachment = try XCTUnwrap(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment)
+    let host = try XCTUnwrap(richHosts(in: view).first)
+    let button = try XCTUnwrap(probe.button)
+    XCTAssertTrue(attachment.owner === view)
+    XCTAssertTrue(button.isDescendant(of: host))
+    XCTAssertNotNil(environmentOwner)
+    button.sendActions(for: .touchUpInside)
+    XCTAssertEqual(log.calls, 1)
+
+    // Change only the original public renderer slot. Keep the concrete paragraph,
+    // owned attachment, host and native button as identity/stale-action witnesses.
+    installPublicActionRenderer(in: controller, contents: contents, enabled: false,
+                                log: log, probe: probe) { _ in
+      XCTFail("Removing the renderer must not allocate another action owner")
+    }
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    let mountedParagraphs = paragraphViews(in: controller.view)
+    XCTAssertEqual(mountedParagraphs.count, 1)
+    XCTAssertTrue(mountedParagraphs.first === view, "Removing a renderer must keep the original paragraph mounted")
+    XCTAssertNotNil(view.window)
+    XCTAssertTrue(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment === attachment)
+    XCTAssertTrue(attachment.owner === view)
+    XCTAssertNotNil(view.attachmentEnvironment, "The live paragraph still needs its locale, theme and client values")
+    XCTAssertNil(view.attachmentEnvironment?.markdownEmbeddedBlockRenderer)
+    XCTAssertEqual(view.attachmentEnvironment?.locale.identifier, "he_IL")
+    XCTAssertEqual(view.attachmentEnvironment?.publicRendererWitness, "still-mounted")
+    XCTAssertFalse(button.isDescendant(of: host), "Removing the renderer must detach its original native content")
+    XCTAssertNil(button.window)
+    XCTAssertNil(environmentOwner, "The old renderer/action environment must not remain retained")
+    button.sendActions(for: .touchUpInside)
+    XCTAssertEqual(log.calls, 1, "A retired native control must not dispatch into the old environment")
+
+    // Requery only after the release/detachment assertions. TextKit may retire an
+    // empty viewport provider, but its original per-document host must be reused.
+    let layout = try XCTUnwrap(view.textLayoutManager)
+    let content = try XCTUnwrap(layout.textContentManager)
+    let provider = try XCTUnwrap(attachment.viewProvider(for: view,
+      location: content.documentRange.location, textContainer: view.textContainer))
+    XCTAssertTrue(provider.view === host, "The same document attachment must retain its original host")
+  }
+
+  func testRetiringLastProviderClearsRetainedContentAndMeasurements() async throws {
     continueAfterFailure = false
     let document = await MarkdownDocumentParser().parse(parts: [.init(id: "action")], config: config)
     guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
       return XCTFail("Expected the original continuous native document")
     }
     let view = ParagraphUIView(frame: CGRect(x: 0, y: 0, width: 640, height: 200), textContainer: nil)
-    let probe = AttachmentActionProbe()
-    let log = AttachmentActionLog()
-    weak var environmentOwner: AttachmentActionOwner?
-    installActionEnvironment(in: view, log: log, probe: probe) { owner in
-      environmentOwner = owner
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    // This internal teardown fixture owns no action environment. Public action
+    // ownership and stale dispatch are covered by the mounted-slot case above.
+    environment.markdownEmbeddedBlockRenderer = { _ in
+      AnyView(Text("Retained native content").frame(height: 80))
     }
+    view.setAttachmentEnvironment(environment)
     view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
     let layout = try XCTUnwrap(view.textLayoutManager)
     let content = try XCTUnwrap(layout.textContentManager)
@@ -325,39 +401,47 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
       controller.view.layoutIfNeeded()
       try await Task.sleep(for: .milliseconds(25))
     }
-    let button = try XCTUnwrap(probe.button)
-    XCTAssertNotNil(environmentOwner)
-    button.sendActions(for: .touchUpInside)
-    XCTAssertEqual(log.calls, 1)
+    XCTAssertFalse(host.subviews.isEmpty)
+    XCTAssertGreaterThan(host.fittingSize(width: 640).height, 1)
 
-    // The owned attachment and original host remain alive, but no provider is
-    // left to relay teardown. The document must revoke its environment itself.
+    // No provider remains to relay teardown. Walk the original document storage
+    // and clear its retained native content and previous content measurement.
     view.setAttachmentEnvironment(nil)
     XCTAssertTrue(host.subviews.isEmpty, "Document teardown must release retained native content")
-    for _ in 0..<8 where environmentOwner != nil {
-      try await Task.sleep(for: .milliseconds(25))
-    }
-    XCTAssertNil(environmentOwner, "The old renderer/action environment must not remain retained")
-    button.sendActions(for: .touchUpInside)
-    XCTAssertEqual(log.calls, 1, "A retired native control must not dispatch into the old environment")
+    XCTAssertEqual(host.fittingSize(width: 640), CGSize(width: 640, height: 1),
+                   "A cleared attachment must not retain its previous content measurement")
+    XCTAssertTrue(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment === attachment)
     XCTAssertTrue(attachment.owner === view)
     XCTAssertNil(view.attachmentEnvironment)
+    XCTAssertNil(transientProvider)
   }
 
-  // Keep the only strong action owner in the renderer environment. The native
-  // button is intentionally retained after teardown and must not own this value.
-  // A synchronous allocation frame also excludes async-local lifetime extension.
-  private func installActionEnvironment(in view: ParagraphUIView, log: AttachmentActionLog,
-                                        probe: AttachmentActionProbe,
-                                        witness: (AttachmentActionOwner) -> Void) {
-    let owner = AttachmentActionOwner(log: log)
-    witness(owner)
-    var environment = EnvironmentValues()
-    environment.markdownConfig = config
-    environment.markdownEmbeddedBlockRenderer = { _ in
-      AnyView(RetainedActionButton(owner: owner, probe: probe))
+  // Allocate the owner synchronously at the real public modifier entry. Both
+  // branches keep the same view shape; nil changes only that renderer's slot.
+  private func installPublicActionRenderer(in controller: UIHostingController<AnyView>,
+                                           contents: NSMutableAttributedString, enabled: Bool,
+                                           log: AttachmentActionLog, probe: AttachmentActionProbe,
+                                           witness: (AttachmentActionOwner) -> Void) {
+    let renderer: MarkdownEmbeddedBlockRenderer?
+    if enabled {
+      let owner = AttachmentActionOwner(log: log)
+      witness(owner)
+      renderer = { id in
+        guard id == "action" else { return nil }
+        return AnyView(RetainedActionButton(owner: owner, probe: probe))
+      }
+    } else {
+      renderer = nil
     }
-    view.setAttachmentEnvironment(environment)
+    controller.rootView = AnyView(
+      ParagraphView(contents: contents)
+        .environment(\.markdownConfig, config)
+        .environment(\.locale, Locale(identifier: "he_IL"))
+        .environment(\.publicRendererWitness, "still-mounted")
+        .markdownEmbeddedBlockRenderer(renderer)
+        .frame(width: 640, height: 240, alignment: .topLeading)
+    )
   }
 
   @MainActor
