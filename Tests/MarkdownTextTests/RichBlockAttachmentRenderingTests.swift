@@ -282,6 +282,108 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     func updateUIView(_ view: UITextField, context: Context) {}
   }
 
+
+  func testRetiringLastProviderClearsRetainedEnvironmentAndActions() async throws {
+    continueAfterFailure = false
+    let document = await MarkdownDocumentParser().parse(parts: [.init(id: "action")], config: config)
+    guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
+      return XCTFail("Expected the original continuous native document")
+    }
+    let view = ParagraphUIView(frame: CGRect(x: 0, y: 0, width: 640, height: 200), textContainer: nil)
+    let probe = AttachmentActionProbe()
+    let log = AttachmentActionLog()
+    weak var environmentOwner: AttachmentActionOwner?
+    do {
+      let owner = AttachmentActionOwner(log: log)
+      environmentOwner = owner
+      var environment = EnvironmentValues()
+      environment.markdownConfig = config
+      environment.markdownEmbeddedBlockRenderer = { _ in
+        AnyView(RetainedActionButton(owner: owner, probe: probe))
+      }
+      view.setAttachmentEnvironment(environment)
+    }
+    view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
+    let layout = try XCTUnwrap(view.textLayoutManager)
+    let content = try XCTUnwrap(layout.textContentManager)
+    let attachment = try XCTUnwrap(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment)
+    weak var transientProvider: NSTextAttachmentViewProvider?
+    let host = try autoreleasepool {
+      let provider = try XCTUnwrap(attachment.viewProvider(for: view,
+        location: content.documentRange.location, textContainer: view.textContainer))
+      transientProvider = provider
+      return try XCTUnwrap(provider.view as? MarkdownRichBlockHostView)
+    }
+    XCTAssertNil(transientProvider, "The teardown witness requires the temporary provider to retire")
+    XCTAssertTrue(attachment.owner === view)
+
+    let window = try makeWindow(size: CGSize(width: 700, height: 900))
+    let controller = UIViewController()
+    window.rootViewController = controller
+    host.frame = CGRect(x: 20, y: 20, width: 640, height: 80)
+    controller.view.addSubview(host)
+    window.makeKeyAndVisible()
+    defer {
+      view.setAttachmentEnvironment(nil)
+      window.isHidden = true
+    }
+    for _ in 0..<8 {
+      controller.view.layoutIfNeeded()
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    let button = try XCTUnwrap(probe.button)
+    XCTAssertNotNil(environmentOwner)
+    button.sendActions(for: .touchUpInside)
+    XCTAssertEqual(log.calls, 1)
+
+    // The owned attachment and original host remain alive, but no provider is
+    // left to relay teardown. The document must revoke its environment itself.
+    view.setAttachmentEnvironment(nil)
+    XCTAssertTrue(host.subviews.isEmpty, "Document teardown must release retained native content")
+    for _ in 0..<8 where environmentOwner != nil {
+      try await Task.sleep(for: .milliseconds(25))
+    }
+    XCTAssertNil(environmentOwner, "The old renderer/action environment must not remain retained")
+    button.sendActions(for: .touchUpInside)
+    XCTAssertEqual(log.calls, 1, "A retired native control must not dispatch into the old environment")
+    XCTAssertTrue(attachment.owner === view)
+    XCTAssertNil(view.attachmentEnvironment)
+  }
+
+  @MainActor
+  private final class AttachmentActionLog {
+    var calls = 0
+  }
+
+  @MainActor
+  private final class AttachmentActionOwner {
+    let log: AttachmentActionLog
+    init(log: AttachmentActionLog) { self.log = log }
+    func dispatch() { log.calls += 1 }
+  }
+
+  @MainActor
+  private final class AttachmentActionProbe {
+    weak var button: UIButton?
+  }
+
+  @MainActor
+  private struct RetainedActionButton: UIViewRepresentable {
+    let owner: AttachmentActionOwner
+    let probe: AttachmentActionProbe
+
+    func makeUIView(context: Context) -> UIButton {
+      let button = UIButton(type: .system)
+      button.setTitle("Original embedded action", for: .normal)
+      button.addAction(UIAction { [weak owner] _ in owner?.dispatch() }, for: .touchUpInside)
+      probe.button = button
+      return button
+    }
+
+    func updateUIView(_ view: UIButton, context: Context) {}
+  }
+
   private func makeWindow(size: CGSize) throws -> UIWindow {
     guard let scene = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })

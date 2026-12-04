@@ -121,6 +121,13 @@ class ParagraphUIView: UITextView {
 
   func setAttachmentEnvironment(_ environment: EnvironmentValues?) {
     attachmentEnvironment = environment
+    if environment == nil {
+      // A transient provider can retire before its document-owned host. Clear
+      // the attachments already owned by this text storage at final teardown.
+      textStorage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: textStorage.length)) { value, _, _ in
+        (value as? MarkdownRichBlockAttachment)?.clearHostedContent()
+      }
+    }
     for provider in attachmentProviders.allObjects { provider.refreshEnvironment() }
   }
 

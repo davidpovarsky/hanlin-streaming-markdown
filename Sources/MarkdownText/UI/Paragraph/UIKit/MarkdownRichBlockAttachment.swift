@@ -10,12 +10,15 @@ final class MarkdownRichBlockAttachment: NSTextAttachment {
   let block: MarkdownRenderable
   let selectionText: String
   private let isViewOwned: Bool
+  fileprivate let layoutGeometry: MarkdownRichBlockLayoutCache.Geometry?
   @MainActor weak var owner: ParagraphUIView?
+  @MainActor private var retainedHost: MarkdownRichBlockHostView?
 
   init(block: MarkdownRenderable, selectionText: String, isViewOwned: Bool = false) {
     self.block = block
     self.selectionText = selectionText
     self.isViewOwned = isViewOwned
+    self.layoutGeometry = isViewOwned ? MarkdownRichBlockLayoutCache.Geometry() : nil
     // Rich blocks live in memory and supply their view provider directly.
     // They have no serialized file contents or file-type lookup contract.
     super.init(data: nil, ofType: nil)
@@ -53,13 +56,30 @@ final class MarkdownRichBlockAttachment: NSTextAttachment {
     copy.owner = owner
     return copy
   }
+
+  @MainActor fileprivate func hostedView() -> MarkdownRichBlockHostView? {
+    // TextKit may replace a provider while measuring or rebuilding its viewport.
+    // The one document-owned attachment retains stateful content and geometry;
+    // canonical parser values and other documents never own this mounted view.
+    guard isViewOwned else { return nil }
+    if let retainedHost { return retainedHost }
+    let host = MarkdownRichBlockHostView()
+    retainedHost = host
+    return host
+  }
+
+  @MainActor func clearHostedContent() {
+    guard isViewOwned else { return }
+    retainedHost?.clear()
+    _ = layoutGeometry?.store(.zero)
+  }
 }
 
 /// Public TextKit 2 view attachment. SwiftUI retains the original rich block
 /// type/state; no raster snapshot or sibling selection surface is substituted.
 final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
   private let block: MarkdownRenderable
-  private let layoutCache = MarkdownRichBlockLayoutCache()
+  private let layoutCache: MarkdownRichBlockLayoutCache
   @MainActor private weak var owner: ParagraphUIView?
   @MainActor private var host: MarkdownRichBlockHostView?
   @MainActor private var invalidationScheduled = false
@@ -68,6 +88,7 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
                          textLayoutManager: NSTextLayoutManager?, location: any NSTextLocation) {
     let rich = attachment as? MarkdownRichBlockAttachment
     self.block = rich?.block ?? .thematicBreak(id: "unavailable")
+    self.layoutCache = MarkdownRichBlockLayoutCache(geometry: rich?.layoutGeometry ?? .init())
     super.init(textAttachment: attachment, parentView: parentView,
       textLayoutManager: textLayoutManager, location: location)
     if Thread.isMainThread {
@@ -95,7 +116,9 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
   @MainActor private func ensureHost() {
     connectOwner()
     guard host == nil else { return }
-    let host = MarkdownRichBlockHostView()
+    let host = (textAttachment as? MarkdownRichBlockAttachment)?.hostedView()
+      ?? MarkdownRichBlockHostView()
+    host.observeGeometry(self)
     self.host = host
     self.view = host
     refreshEnvironment()
@@ -106,9 +129,7 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
     guard let environment = owner?.attachmentEnvironment else { host.clear(); return }
     // Updating the configuration of the same content view preserves the hosted
     // view's identity while refreshing actions, locale, RTL, theme and Dynamic Type.
-    host.update(block: block, environment: environment) { [weak self] size in
-      self?.contentSizeChanged(size)
-    }
+    host.update(block: block, environment: environment)
   }
 
   override func attachmentBounds(for attributes: [NSAttributedString.Key: Any],
@@ -148,13 +169,13 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
     }
   }
 
-  @MainActor private func contentSizeChanged(_ size: CGSize) {
-    guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return }
+  @MainActor fileprivate func recordContentSize(_ size: CGSize) -> Bool {
+    guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return false }
     let measured = CGSize(width: size.width, height: max(1, size.height.rounded(.up)))
-    if layoutCache.store(measured) { scheduleLayoutInvalidation() }
+    return layoutCache.store(measured)
   }
 
-  @MainActor private func scheduleLayoutInvalidation() {
+  @MainActor fileprivate func scheduleLayoutInvalidation() {
     guard !invalidationScheduled else { return }
     invalidationScheduled = true
     // Geometry changes arrive after SwiftUI layout. Defer invalidation to avoid
@@ -173,11 +194,32 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
 
 /// The only state shared with a non-main TextKit measurement callback. No UI,
 /// framework layout object, closure, or actor reference is accessed under this lock.
-private final class MarkdownRichBlockLayoutCache {
+fileprivate final class MarkdownRichBlockLayoutCache {
+  final class Geometry {
+    private let lock = NSLock()
+    private var size = CGSize.zero
+
+    func snapshot() -> CGSize {
+      lock.lock()
+      defer { lock.unlock() }
+      return size
+    }
+
+    func store(_ newSize: CGSize) -> Bool {
+      lock.lock()
+      defer { lock.unlock() }
+      let changed = abs(size.height - newSize.height) > 0.5 || abs(size.width - newSize.width) > 0.5
+      size = newSize
+      return changed
+    }
+  }
+
+  private let geometry: Geometry
   private let lock = NSLock()
-  private var size = CGSize.zero
   private var requestedWidth: CGFloat?
   private var handoffPending = false
+
+  init(geometry: Geometry) { self.geometry = geometry }
 
   func requestSetup() -> Bool {
     lock.lock()
@@ -190,6 +232,7 @@ private final class MarkdownRichBlockLayoutCache {
   func bounds(proposedWidth: CGFloat) -> (bounds: CGRect, needsHandoff: Bool) {
     lock.lock()
     defer { lock.unlock() }
+    let size = geometry.snapshot()
     let width = max(1, proposedWidth.isFinite && proposedWidth > 0 ? proposedWidth : max(1, size.width))
     let needsMeasurement = size.height <= 0 || abs(size.width - width) > 0.5
     var needsHandoff = false
@@ -212,24 +255,37 @@ private final class MarkdownRichBlockLayoutCache {
     return width
   }
 
-  @discardableResult func store(_ newSize: CGSize) -> Bool {
-    lock.lock()
-    defer { lock.unlock() }
-    let changed = abs(size.height - newSize.height) > 0.5 || abs(size.width - newSize.width) > 0.5
-    size = newSize
-    return changed
-  }
+  @discardableResult func store(_ newSize: CGSize) -> Bool { geometry.store(newSize) }
 }
 
 /// Its public type also gives gesture arbitration an explicit boundary for
 /// embedded buttons/links, without inspecting UIKit's private view hierarchy.
 final class MarkdownRichBlockHostView: UIView {
   private var content: (any UIView & UIContentView)?
+  private var generation: UInt64 = 0
+  private let geometryObservers = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
 
-  func update(block: MarkdownRenderable, environment: EnvironmentValues,
-              sizeChanged: @escaping @MainActor (CGSize) -> Void) {
+  fileprivate func observeGeometry(_ provider: MarkdownRichBlockViewProvider) {
+    geometryObservers.add(provider)
+  }
+
+  private func contentSizeChanged(_ size: CGSize) {
+    guard content != nil else { return }
+    let observers = geometryObservers.allObjects
+    var changed = false
+    for observer in observers { changed = observer.recordContentSize(size) || changed }
+    // A transient measurement provider may disappear. Notify all surviving
+    // providers so it cannot steal the mounted provider's geometry callback.
+    if changed { for observer in observers { observer.scheduleLayoutInvalidation() } }
+  }
+
+  func update(block: MarkdownRenderable, environment: EnvironmentValues) {
+    let generation = self.generation
     let configuration = UIHostingConfiguration {
-      MarkdownRichBlockContent(block: block, environment: environment, sizeChanged: sizeChanged)
+      MarkdownRichBlockContent(block: block, environment: environment) { [weak self] size in
+        guard let self, self.generation == generation else { return }
+        self.contentSizeChanged(size)
+      }
     }.margins(.all, 0).minSize(width: 0, height: 0)
     if let content {
       content.configuration = configuration
@@ -249,6 +305,7 @@ final class MarkdownRichBlockHostView: UIView {
   }
 
   func clear() {
+    generation &+= 1
     content?.removeFromSuperview()
     content = nil
   }
