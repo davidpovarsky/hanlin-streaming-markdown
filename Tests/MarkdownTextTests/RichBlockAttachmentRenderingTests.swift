@@ -434,7 +434,7 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
   #if DEBUG
   // A diagnostic-only causal witness. The existing regression cases above keep
   // their assertions, timeouts, and strong-owner representable unchanged.
-  func testDiagnosticRetainedNativeButtonOwnership() async throws {
+  func testDiagnosticRetainedRendererEnvironmentOwnership() async throws {
     continueAfterFailure = false
     let document = await MarkdownDocumentParser().parse(parts: [.init(id: "action")], config: config)
     guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
@@ -444,8 +444,10 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     let probe = AttachmentActionProbe()
     let log = AttachmentActionLog()
     weak var environmentOwner: AttachmentActionOwner?
-    installActionEnvironment(in: view, log: log, probe: probe) { owner in
+    weak var rendererLifetime: DiagnosticRendererLifetime?
+    installTracedRendererEnvironment(in: view, log: log, probe: probe) { owner, lifetime in
       environmentOwner = owner
+      rendererLifetime = lifetime
     }
     view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
     let layout = try XCTUnwrap(view.textLayoutManager)
@@ -480,15 +482,15 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     let holder = try DiagnosticNativeButtonHolder(probe: probe)
     defer { holder.release() }
     holder.sendAction()
-    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.beforeClear ownerAlive=\(environmentOwner != nil) buttonAlive=\(probe.button != nil) calls=\(log.calls)")
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.environmentCausal.beforeClear ownerAlive=\(environmentOwner != nil) rendererAlive=\(rendererLifetime != nil) buttonAlive=\(probe.button != nil) calls=\(log.calls)")
     view.setAttachmentEnvironment(nil)
     for _ in 0..<8 { try await Task.sleep(for: .milliseconds(25)) }
-    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.heldAfterClear ownerAlive=\(environmentOwner != nil) buttonAlive=\(probe.button != nil) retiredContentAlive=\(host.diagnosticRetiredContentIsAlive) calls=\(log.calls)")
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.environmentCausal.heldAfterClear ownerAlive=\(environmentOwner != nil) rendererAlive=\(rendererLifetime != nil) buttonAlive=\(probe.button != nil) retiredContentAlive=\(host.diagnosticRetiredContentIsAlive) calls=\(log.calls)")
     holder.sendAction()
-    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.staleAction calls=\(log.calls)")
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.environmentCausal.staleAction calls=\(log.calls)")
     holder.release()
     for _ in 0..<8 { try await Task.sleep(for: .milliseconds(25)) }
-    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.causal.afterButtonRelease ownerAlive=\(environmentOwner != nil) buttonAlive=\(probe.button != nil) retiredContentAlive=\(host.diagnosticRetiredContentIsAlive) calls=\(log.calls)")
+    print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.environmentCausal.afterButtonRelease ownerAlive=\(environmentOwner != nil) rendererAlive=\(rendererLifetime != nil) buttonAlive=\(probe.button != nil) retiredContentAlive=\(host.diagnosticRetiredContentIsAlive) calls=\(log.calls)")
   }
 
   @MainActor
@@ -498,6 +500,58 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     func sendAction() { button?.sendActions(for: .touchUpInside) }
     func release() { button = nil }
   }
+
+  // The lifetime object is captured only by the renderer closure installed in
+  // EnvironmentValues, never by the returned representable or native UIAction.
+  private func installTracedRendererEnvironment(
+    in view: ParagraphUIView, log: AttachmentActionLog, probe: AttachmentActionProbe,
+    witness: (AttachmentActionOwner, DiagnosticRendererLifetime) -> Void
+  ) {
+    let lifetime = DiagnosticRendererLifetime(log: log, probe: probe)
+    witness(lifetime.owner, lifetime)
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    environment.markdownEmbeddedBlockRenderer = { _ in lifetime.render() }
+    view.setAttachmentEnvironment(environment)
+  }
+
+  @MainActor
+  private final class DiagnosticRendererLifetime {
+    let owner: AttachmentActionOwner
+    let probe: AttachmentActionProbe
+    init(log: AttachmentActionLog, probe: AttachmentActionProbe) {
+      owner = AttachmentActionOwner(log: log)
+      self.probe = probe
+    }
+    func render() -> AnyView? {
+      AnyView(EnvironmentOwnedDiagnosticButton(owner: owner, probe: probe))
+    }
+    deinit {
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.rendererLifetime.deinit")
+    }
+  }
+
+  @MainActor
+  private struct EnvironmentOwnedDiagnosticButton: UIViewRepresentable {
+    weak var owner: AttachmentActionOwner?
+    let probe: AttachmentActionProbe
+
+    func makeUIView(context: Context) -> UIButton {
+      let button = UIButton(type: .system)
+      button.setTitle("Original embedded action", for: .normal)
+      button.addAction(UIAction { [weak owner] _ in owner?.dispatch() }, for: .touchUpInside)
+      probe.button = button
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.environmentButton.hasInheritedRenderer=\(context.environment.markdownEmbeddedBlockRenderer != nil)")
+      return button
+    }
+
+    func updateUIView(_ view: UIButton, context: Context) {}
+
+    static func dismantleUIView(_ view: UIButton, coordinator: ()) {
+      print("HANLIN_ATTACHMENT_DIAGNOSTIC fixture.environmentButton.dismantle")
+    }
+  }
+
   #endif
 
   private func makeWindow(size: CGSize) throws -> UIWindow {
