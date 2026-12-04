@@ -508,6 +508,61 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     }
   }
 
+  func testDiagnosticCopiedRendererEnvironmentOwnership() throws {
+    for kind in ["embedded", "code"] {
+      let holder = CopiedRendererEnvironmentHolder()
+      let log = AttachmentActionLog()
+      weak var originalOwner: AttachmentActionOwner?
+      autoreleasepool {
+        installReplacedEnvironmentCopy(in: holder, kind: kind, log: log) { owner in
+          originalOwner = owner
+        }
+      }
+      XCTAssertNotNil(holder.environment)
+      print("HANLIN_ENVIRONMENT_COPY_DIAGNOSTIC kind=\(kind) phase=holdingReplacedCopy ownerAlive=\(originalOwner != nil)")
+      if kind == "embedded" {
+        XCTAssertNotNil(holder.environment?.markdownEmbeddedBlockRenderer?("diagnostic"))
+      } else {
+        XCTAssertNotNil(holder.environment?.markdownCodeBlockRenderer?(
+          MarkdownCodeBlock(id: "diagnostic", language: nil, code: "")))
+      }
+      XCTAssertEqual(log.calls, 0, "The copied environment must call only its replacement callback")
+      autoreleasepool { holder.environment = nil }
+      print("HANLIN_ENVIRONMENT_COPY_DIAGNOSTIC kind=\(kind) phase=afterDroppingOnlyCopy ownerAlive=\(originalOwner != nil)")
+      XCTAssertNil(originalOwner, "The synchronous witness must release its owner after the only retained copy is dropped")
+    }
+  }
+
+  private func installReplacedEnvironmentCopy(in holder: CopiedRendererEnvironmentHolder,
+                                              kind: String, log: AttachmentActionLog,
+                                              witness: (AttachmentActionOwner) -> Void) {
+    let owner = AttachmentActionOwner(log: log)
+    witness(owner)
+    var original = EnvironmentValues()
+    if kind == "embedded" {
+      original.markdownEmbeddedBlockRenderer = { _ in
+        owner.dispatch()
+        return nil
+      }
+      var copied = original
+      copied.markdownEmbeddedBlockRenderer = { _ in AnyView(EmptyView()) }
+      holder.environment = copied
+    } else {
+      original.markdownCodeBlockRenderer = { _ in
+        owner.dispatch()
+        return nil
+      }
+      var copied = original
+      copied.markdownCodeBlockRenderer = { _ in AnyView(EmptyView()) }
+      holder.environment = copied
+    }
+  }
+
+  @MainActor
+  private final class CopiedRendererEnvironmentHolder {
+    var environment: EnvironmentValues?
+  }
+
   private func makeWindow(size: CGSize) throws -> UIWindow {
     guard let scene = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })
