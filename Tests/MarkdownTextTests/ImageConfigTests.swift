@@ -43,6 +43,43 @@ final class ImageConfigTests: XCTestCase {
     XCTAssertNil(remoteConfig().resolvedSource(for: "http://anything.example/a.png"))
   }
 
+  func test_remote_images_reject_userinfo_without_changing_signed_urls() throws {
+    let credentialSources = [
+      "https://reader:fixture-pass@example.com/image.png",
+      "https://reader@example.com/image.png",
+      "https://:fixture-pass@example.com/image.png",
+      "https://@example.com/image.png",
+      "https://reader:@example.com/image.png",
+      "https://:@example.com/image.png",
+      "https://%72eader:%66ixture-pass@example.com/image.png",
+      "https://%40:%3A@example.com/image.png",
+    ]
+    let allowedSources = [
+      "https://example.com/image.png?signature=fixture%2Bvalue%2Fpart%3D&v=1",
+      "https://cdn.example.com/folder%20name/image%40two.png?signature=opaque%252B",
+      "https://example.com/image.png?user=reader&password=fixture%40value",
+      "https://example.com:443/image.png?signature=reader:fixture@example.net#preview",
+    ]
+
+    for domains in [[], ["example.com"]] {
+      let config = remoteConfig(domains)
+      for source in credentialSources {
+        let parsed = try XCTUnwrap(URL.fromMixedEncodingString(source))
+        XCTAssertTrue(parsed.user != nil || parsed.password != nil,
+          "The original Foundation parser must retain the fixture's userinfo")
+        XCTAssertNil(config.resolvedSource(for: source))
+      }
+      for source in allowedSources {
+        let resolved = try XCTUnwrap(config.resolvedSource(for: source))
+        guard case .remote(let actual) = resolved else {
+          XCTFail("An allowed remote source must retain its original source kind")
+          return
+        }
+        XCTAssertEqual(actual.absoluteString, source)
+      }
+    }
+  }
+
   func test_allowed_domain_matches_exact_and_subdomains() {
     let config = remoteConfig(["markdownguide.org"])
     XCTAssertNotNil(config.resolvedSource(for: "https://markdownguide.org/a.png"))
