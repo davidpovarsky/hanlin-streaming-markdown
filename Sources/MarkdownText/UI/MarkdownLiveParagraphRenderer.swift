@@ -10,6 +10,11 @@ extension EnvironmentValues {
   @Entry var markdownLiveParagraphRenderer: MarkdownLiveParagraphRenderer? = nil
 }
 
+public extension EnvironmentValues {
+  /// Existing parser-assigned block identity, for optional live renderers.
+  var markdownLiveParagraphIdentity: String? { markdownSelectionBlockID }
+}
+
 public extension View {
   func markdownLiveParagraphRenderer(_ renderer: MarkdownLiveParagraphRenderer?) -> some View {
     modifier(MarkdownRendererModifier(keyPath: \.markdownLiveParagraphRenderer, renderer: renderer))

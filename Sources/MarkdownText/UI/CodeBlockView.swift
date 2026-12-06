@@ -12,6 +12,7 @@ struct CodeBlockView: View {
   @Environment(\.markdownConfig) private var config: MarkdownRenderConfig
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.markdownIsRichAttachment) private var isRichAttachment
+  @Environment(\.markdownRenderRetentionID) private var retentionID
 
   let language: String
   let code: String
@@ -19,7 +20,8 @@ struct CodeBlockView: View {
 
   @State var copied: Bool = false
   @State var attributedString: AttributedString?
-  @StateObject private var taskManager: HighlightTaskManager = HighlightTaskManager()
+  @State private var renderedKey: MarkdownHighlightKey?
+  @State private var fallbackScope = UUID().uuidString
 
   init(language: String, code: String, onCodeCopied: (() -> Void)? = nil) {
     self.language = language
@@ -27,10 +29,36 @@ struct CodeBlockView: View {
     self.onCodeCopied = onCodeCopied
   }
 
-  private func updateAttributedString(code: String, scheme: ColorScheme) async {
-    let colors = config.codeBlockConfig.theme.highlightColors(for: scheme)
-    await taskManager.enqueueCode(code, colors: colors) { newAttributedString in
-      self.attributedString = newAttributedString
+  private var highlightKey: MarkdownHighlightKey {
+    .init(scope: retentionID ?? fallbackScope, code: code, language: language,
+          theme: config.codeBlockConfig.theme, dark: colorScheme == .dark)
+  }
+
+  private var displayedCode: AttributedString {
+    let key = highlightKey
+    if renderedKey == key, let attributedString { return attributedString }
+    return MarkdownRenderRetention.highlights.value(for: key) ?? AttributedString(code)
+  }
+
+  @MainActor private func updateAttributedString() async {
+    let key = highlightKey
+    if renderedKey == key, attributedString != nil { return }
+    if let cached = MarkdownRenderRetention.highlights.value(for: key) {
+      renderedKey = key
+      attributedString = cached
+      return
+    }
+    let colors = key.theme.highlightColors(for: key.dark ? .dark : .light)
+    guard let value = await HighlightTaskManager.highlight(code: key.code, colors: colors),
+          !Task.isCancelled, highlightKey == key else { return }
+    if key.code.utf8.count <= 512 * 1024 {
+      MarkdownRenderRetention.highlights.store(value, for: key, cost: key.code.utf8.count * 12 + 512)
+    }
+    var transaction = Transaction(animation: nil)
+    transaction.disablesAnimations = true
+    withTransaction(transaction) {
+      renderedKey = key
+      attributedString = value
     }
   }
 
@@ -47,7 +75,7 @@ struct CodeBlockView: View {
     ScrollView(.horizontal) {
       HStack(alignment: .top) {
         if #available(iOS 16.1, *) {  // Minimum version for HighlightSwift
-          Text(attributedString ?? AttributedString(code))
+          Text(displayedCode)
             .font(config.codeBlockConfig.codeTextFonts)
             .modifier(CodeTextSelection(enabled: !isRichAttachment))
             .fixedSize(horizontal: true, vertical: false)
@@ -136,26 +164,9 @@ struct CodeBlockView: View {
         }
       }
     })
-    .onChange(of: code, perform: { value in
-      Task {
-        await updateAttributedString(code: value, scheme: colorScheme)
-      }
-    })
-    .onChange(of: colorScheme, perform: { newValue in
-      Task {
-        await updateAttributedString(code: code, scheme: newValue)
-      }
-    })
-    .onChange(of: config, perform: { _ in
-      Task {
-        await updateAttributedString(code: code, scheme: colorScheme)
-      }
-    })
-    .onAppear(perform: {
-      Task {
-        await updateAttributedString(code: code, scheme: colorScheme)
-      }
-    })
+    .task(id: highlightKey) {
+      await updateAttributedString()
+    }
   }
 }
 

@@ -5,6 +5,11 @@
 
 import Foundation
 import HighlightSwift
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 actor HighlightTaskManager: ObservableObject {
   /// Shared Highlight instance to avoid creating multiple JSContext/HLJS instances.
@@ -12,6 +17,34 @@ actor HighlightTaskManager: ObservableObject {
   /// When multiple CodeBlockViews render concurrently, N separate JSContexts cause
   /// JavaScriptCore OOM crashes (COPILOT-IOS-3F9C, 3F7Z, 3FSQ).
   private static let sharedHighlight = Highlight()
+
+  static func highlight(code: String, colors: HighlightColors) async -> AttributedString? {
+    guard let value = try? await sharedHighlight.attributedText(code, colors: colors) else { return nil }
+    return layoutPreservingHighlight(value, source: code)
+  }
+
+  /// HighlightSwift may trim whitespace and HTML import may supply layout
+  /// attributes. Carry only token colors onto the original source, keeping
+  /// every character and the exact host font/line metrics.
+  static func layoutPreservingHighlight(_ value: AttributedString, source: String) -> AttributedString {
+    let highlighted = NSAttributedString(value)
+    let sourceRange = (source as NSString).range(of: highlighted.string)
+    guard highlighted.length > 0, sourceRange.location != NSNotFound else { return AttributedString(source) }
+    let rendered = NSMutableAttributedString(string: source)
+    highlighted.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: highlighted.length)) { color, range, _ in
+      if let color {
+        rendered.addAttribute(.foregroundColor, value: color,
+          range: NSRange(location: sourceRange.location + range.location, length: range.length))
+      }
+    }
+    #if canImport(UIKit)
+    return (try? AttributedString(rendered, including: \.uiKit)) ?? AttributedString(source)
+    #elseif canImport(AppKit)
+    return (try? AttributedString(rendered, including: \.appKit)) ?? AttributedString(source)
+    #else
+    return AttributedString(source)
+    #endif
+  }
 
   private var latestCode: String?
   private var latestColors: HighlightColors?

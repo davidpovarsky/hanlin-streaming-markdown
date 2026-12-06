@@ -15,6 +15,8 @@ public struct MarkdownView: View {
   private let text: String
   private let config: MarkdownRenderConfig
   private let documentParts: [MarkdownDocumentPart]?
+  private let retentionID: String?
+  private let retainsCompletedDocument: Bool
   @StateObject var controller: MarkdownViewController
 
   /// Create a `MarkdownView`.
@@ -26,12 +28,18 @@ public struct MarkdownView: View {
     text: String,
     config: MarkdownRenderConfig = .default,
     listener: MarkdownListener? = nil,
-    documentParts: [MarkdownDocumentPart]? = nil
+    documentParts: [MarkdownDocumentPart]? = nil,
+    retentionID: String? = nil,
+    retainsCompletedDocument: Bool = true
   ) {
     self.text = text
     self.documentParts = documentParts
     self.config = config
-    _controller = StateObject(wrappedValue: MarkdownViewController(config: config, listener: listener))
+    self.retentionID = retentionID
+    self.retainsCompletedDocument = retainsCompletedDocument
+    let key = MarkdownParseKey(text: text, config: config, documentParts: documentParts, retentionID: retentionID)
+    _controller = StateObject(wrappedValue: MarkdownViewController(config: config, listener: listener,
+      initialKey: key, retainsCompletedDocument: retainsCompletedDocument))
   }
 
   public var body: some View {
@@ -42,15 +50,19 @@ public struct MarkdownView: View {
         DocumentView(renderableDocument: .empty, config: config, listener: controller.listener)
       }
     }
-    .task(id: ParseKey(text: text, config: config, documentParts: documentParts)) {
-      await controller.parse(text: text, config: config, documentParts: documentParts)
+    .environment(\.markdownRenderRetentionID, retentionID)
+    .task(id: ParseRequest(key: parseKey, retain: retainsCompletedDocument)) {
+      await controller.parse(key: parseKey, retain: retainsCompletedDocument)
     }
   }
 
-  private struct ParseKey: Hashable {
-    let text: String
-    let config: MarkdownRenderConfig
-    let documentParts: [MarkdownDocumentPart]?
+  private var parseKey: MarkdownParseKey {
+    MarkdownParseKey(text: text, config: config, documentParts: documentParts, retentionID: retentionID)
+  }
+
+  private struct ParseRequest: Hashable {
+    let key: MarkdownParseKey
+    let retain: Bool
   }
 }
 
@@ -62,21 +74,47 @@ final class MarkdownViewController: ObservableObject {
   private let documentParser = MarkdownDocumentParser()
 
   let listener: MarkdownListener?
+  private var lastKey: MarkdownParseKey?
 
-  init(config: MarkdownRenderConfig = .default, listener: MarkdownListener? = nil) {
+  init(config: MarkdownRenderConfig = .default, listener: MarkdownListener? = nil,
+       initialKey: MarkdownParseKey? = nil, retainsCompletedDocument: Bool = false) {
     self.listener = listener
+    if retainsCompletedDocument, let key = initialKey, key.retentionID != nil,
+       let cached = MarkdownRenderRetention.documents.value(for: key) {
+      renderable = cached
+      lastKey = key
+    }
   }
 
-  func parse(text: String, config: MarkdownRenderConfig, documentParts: [MarkdownDocumentPart]? = nil) async {
-    let renderable: RenderableDocument
-    if let documentParts {
-      renderable = await documentParser.parse(parts: documentParts, config: config)
-    } else {
-      renderable = await parser.parse(text: text, config: config)
+  @MainActor func parse(key: MarkdownParseKey, retain: Bool) async {
+    if lastKey == key, let renderable {
+      if retain, key.retentionID != nil, key.estimatedCost < 16 * 1024 * 1024 {
+        MarkdownRenderRetention.documents.store(renderable, for: key, cost: key.estimatedCost)
+      }
+      return
     }
-    await MainActor.run {
+    if retain, key.retentionID != nil, let cached = MarkdownRenderRetention.documents.value(for: key) {
       guard !Task.isCancelled else { return }
-      self.renderable = renderable
+      lastKey = key
+      renderable = cached
+      return
     }
+    let result: RenderableDocument
+    if let parts = key.documentParts {
+      result = await documentParser.parse(parts: parts, config: key.config)
+    } else {
+      result = await parser.parse(text: key.text, config: key.config)
+    }
+    guard !Task.isCancelled else { return }
+    lastKey = key
+    if retain, key.retentionID != nil, key.estimatedCost < 16 * 1024 * 1024 {
+      MarkdownRenderRetention.documents.store(result, for: key, cost: key.estimatedCost)
+    }
+    if renderable != result { renderable = result }
+  }
+
+  // Keep the original internal entry point for existing callers/tests.
+  @MainActor func parse(text: String, config: MarkdownRenderConfig, documentParts: [MarkdownDocumentPart]? = nil) async {
+    await parse(key: .init(text: text, config: config, documentParts: documentParts, retentionID: nil), retain: false)
   }
 }
