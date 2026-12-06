@@ -10,6 +10,7 @@ struct ParagraphView: UIViewRepresentable {
   @Environment(\.markdownSelectionActivity) var selectionActivity
   @Environment(\.openURL) var openURL
   @Environment(\.markdownConfig) var config: MarkdownRenderConfig
+  @Environment(\.markdownWordAnimationStyle) private var wordAnimationStyle
   @Environment(\.markdownController) var markdownController: MarkdownController?
   @Environment(\.markdownEmbeddedBlockRenderer) private var embeddedBlockRenderer
   @Environment(\.markdownCodeBlockRenderer) private var codeBlockRenderer
@@ -48,6 +49,7 @@ struct ParagraphView: UIViewRepresentable {
     let view = ParagraphViewCache.shared.createOrReuseView(contents: contents, lineSpacing: lineSpacing)
     view.onUrlTap = openUrlFunction
     configureAttachmentEnvironment(view, context: context)
+    view.configureWordAnimation(style: wordAnimationStyle, enabled: config.shouldAnimateText)
     view.setParagraphContents(displayedContents, lineSpacing: lineSpacing, animatedByWord: false)
     view.setTextContextMenu(config.resolvedTextContextMenu)
     view.setMarkdownController(markdownController)
@@ -55,7 +57,7 @@ struct ParagraphView: UIViewRepresentable {
     view.onSelectionActivity = selectionActivity
     configureSelection(view, coordinator: context.coordinator)
 
-    if config.shouldAnimateText {
+    if config.shouldAnimateText && wordAnimationStyle == .standard {
       view.alpha = 0
       UIView.animate(withDuration: ParagraphUIView.animationDuration) {
         view.alpha = 1
@@ -72,6 +74,7 @@ struct ParagraphView: UIViewRepresentable {
     configureAttachmentEnvironment(view, context: context)
     let displayed = displayedContents
     let shouldAnimate = view.window != nil && config.shouldAnimateText // only animate when visible
+    view.configureWordAnimation(style: wordAnimationStyle, enabled: shouldAnimate)
     view.setParagraphContents(displayed, lineSpacing: lineSpacing, animatedByWord: shouldAnimate)
     view.setTextContextMenu(config.resolvedTextContextMenu)
     view.setMarkdownController(markdownController)
@@ -84,6 +87,7 @@ struct ParagraphView: UIViewRepresentable {
     let handler = view.onSelectionActivity
     let id = view.selectionActivityID
     Task { @MainActor in handler?(id, false) }
+    view.configureWordAnimation(style: .standard, enabled: false)
     view.onSelectionActivity = nil
     view.onSelectionChanged = nil
     view.onLongPressPreview = nil

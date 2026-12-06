@@ -113,6 +113,18 @@ class ParagraphUIView: UITextView {
   private var appliedContents: NSAttributedString = NSAttributedString(string: "")
   private(set) var lineSpacing: CGFloat?
   private var activeAnimations: [FadeAnimationData] = []
+  private var wordAnimationStyle: MarkdownWordAnimationStyle = .standard
+  private var motionLabOverlays: [UUID: MotionLabWordLayer] = [:]
+  private var motionLabAttempted: Set<UUID> = []
+
+  func configureWordAnimation(style: MarkdownWordAnimationStyle, enabled: Bool) {
+    if wordAnimationStyle != style || (!enabled && wordAnimationStyle == .motionLab) {
+      tearDownDisplayLink()
+      finishPendingAnimations(using: appliedContents)
+    }
+    wordAnimationStyle = style
+  }
+
   private var fadeAnimationDisplayLink: CADisplayLink?
   private var cachedSize: CachedParagraphUIViewSize?
 
@@ -194,6 +206,10 @@ class ParagraphUIView: UITextView {
     // Fix for crash: "UIPreviewTarget requires that the container view is in a window". When the view is removed from the window (e.g. scrolled out in LazyVStack), we should clear the selection to prevent any pending menu or drag interactions from trying to reference the detached view.
     if newWindow == nil {
       selectedTextRange = nil
+      if wordAnimationStyle == .motionLab {
+        tearDownDisplayLink()
+        finishPendingAnimations(using: appliedContents)
+      }
     }
   }
 
@@ -264,11 +280,15 @@ class ParagraphUIView: UITextView {
       return
     }
 
-    // Stop display link update before updating the attributed string
-    tearDownDisplayLink()
-    finishPendingAnimations(using: oldAttributedString)
-    invalidateCachedSize()
     let edit = NativeTextEditPlan(old: oldAttributedString, new: finalString)
+    let pureAppend = edit.replacedRange.length == 0 && edit.replacedRange.location == oldContentLength
+    // In ML-231 mode, ongoing animations survive consecutive append-only
+    // deltas. A speculative Markdown rewrite settles the previous ranges.
+    if !(wordAnimationStyle == .motionLab && animatedByWord && pureAppend && !wasSelecting) {
+      tearDownDisplayLink()
+      finishPendingAnimations(using: oldAttributedString)
+    }
+    invalidateCachedSize()
     isApplyingContents = true
     textStorage.beginEditing()
     textStorage.replaceCharacters(in: edit.replacedRange,
@@ -289,18 +309,33 @@ class ParagraphUIView: UITextView {
 
     let newContentLength = finalString.length - oldContentLength
 
-    if animatedByWord,
-       newContentLength > 0 {
+    if animatedByWord, newContentLength > 0,
+       wordAnimationStyle != .motionLab || (pureAppend && !wasSelecting) {
       // Animate word by word
       let newContentRange = NSRange(location: oldContentLength, length: newContentLength)
-      let wordRanges = attributedText.splitIntoWords(withIn: newContentRange)
-      let wordCount = wordRanges.count
-      let delayBetweenWords: Double = ParagraphAnimationConstants.delayBetweenWordsRatio / Double(wordCount)
+      var wordRanges = attributedText.splitIntoWords(withIn: newContentRange)
+      let motionLab = wordAnimationStyle == .motionLab
+      if motionLab {
+        // Never delay whitespace or rich attachments. Bound a very large burst
+        // to the latest 24 words so the native renderer stays responsive.
+        wordRanges = wordRanges.filter { range in
+          let word = finalString.attributedSubstring(from: range)
+          guard !word.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+          var rich = false
+          word.enumerateAttribute(.attachment, in: NSRange(location: 0, length: word.length)) { value, _, _ in
+            if value != nil { rich = true }
+          }
+          return !rich
+        }
+        wordRanges = Array(wordRanges.suffix(max(0, 24 - activeAnimations.count)))
+      }
+      let wordCount = max(1, wordRanges.count)
+      let delayBetweenWords = motionLab ? 0.075 : ParagraphAnimationConstants.delayBetweenWordsRatio / Double(wordCount)
       let baseStartTime = CACurrentMediaTime()
       for (index, wordRange) in wordRanges.enumerated() {
         let animationData = FadeAnimationData(
           startTime: baseStartTime + Double(index) * delayBetweenWords,
-          duration: Self.animationDuration,
+          duration: motionLab ? 0.4 : Self.animationDuration,
           range: wordRange
         )
         activeAnimations.append(animationData)
@@ -308,12 +343,12 @@ class ParagraphUIView: UITextView {
 
       updateTextViewWithCurrentAnimations()
 
-      if fadeAnimationDisplayLink == nil {
+      if !activeAnimations.isEmpty && fadeAnimationDisplayLink == nil {
         setUpDisplayLink()
       }
     } else {
       // If no animation needed anymore, clean up all existings animations if any.
-      activeAnimations.removeAll()
+      finishPendingAnimations(using: appliedContents)
     }
   }
 
@@ -336,6 +371,9 @@ class ParagraphUIView: UITextView {
     }
     textStorage.endEditing()
     activeAnimations.removeAll()
+    motionLabOverlays.values.forEach { $0.remove() }
+    motionLabOverlays.removeAll()
+    motionLabAttempted.removeAll()
   }
 
   private func setupView() {
@@ -448,6 +486,11 @@ class ParagraphUIView: UITextView {
   }
 
   @objc private func updateFadeAnimation() {
+    if wordAnimationStyle == .motionLab && (window == nil || (isFirstResponder && selectedRange.length > 0)) {
+      tearDownDisplayLink()
+      finishPendingAnimations(using: appliedContents)
+      return
+    }
     let currentTime = CACurrentMediaTime()
     var completedAnimations: [UUID] = []
 
@@ -463,6 +506,10 @@ class ParagraphUIView: UITextView {
       }
     }
     activeAnimations.removeAll { completedAnimations.contains($0.id) }
+    for id in completedAnimations {
+      motionLabOverlays.removeValue(forKey: id)?.remove()
+      motionLabAttempted.remove(id)
+    }
 
     if activeAnimations.isEmpty {
       tearDownDisplayLink()
@@ -470,6 +517,10 @@ class ParagraphUIView: UITextView {
   }
 
   private func updateTextViewWithCurrentAnimations() {
+    if wordAnimationStyle == .motionLab {
+      updateMotionLabWords()
+      return
+    }
     let currentTime = CACurrentMediaTime()
 
     textStorage.beginEditing()
@@ -498,6 +549,63 @@ class ParagraphUIView: UITextView {
         let baseColor = (value as? UIColor) ?? defaultColor
         textStorage.addAttribute(.foregroundColor, value: baseColor.withAlphaComponent(animatedAlpha), range: range)
       }
+    }
+  }
+
+  private func motionLabRect(for range: NSRange) -> CGRect? {
+    guard let start = position(from: beginningOfDocument, offset: range.location),
+          let end = position(from: start, offset: range.length),
+          let textRange = textRange(from: start, to: end) else { return nil }
+    let rect = firstRect(for: textRange)
+    guard !rect.isNull, !rect.isInfinite, rect.width.isFinite, rect.height.isFinite,
+          rect.width > 0, rect.height > 0, rect.width <= bounds.width + 1 else { return nil }
+    return rect
+  }
+
+  private func updateMotionLabWords() {
+    let now = CACurrentMediaTime()
+    let defaultColor = UIColor(Color.Theme.Foreground.Primary.Primary750)
+    // Use canonical attributes, not already-faded colors. The overlay is
+    // purely visual; native text storage retains the original characters.
+    for animation in activeAnimations {
+      guard NSMaxRange(animation.range) <= appliedContents.length,
+            NSMaxRange(animation.range) <= textStorage.length else { continue }
+      let p = motionLabWordProgress((now - animation.startTime) / animation.duration)
+      var overlay = motionLabOverlays[animation.id]
+      var rect: CGRect?
+      if p < 1 && now >= animation.startTime && window != nil {
+        rect = motionLabRect(for: animation.range)
+        if overlay == nil, let rect, !motionLabAttempted.contains(animation.id) {
+          motionLabAttempted.insert(animation.id)
+          let word = appliedContents.attributedSubstring(from: animation.range)
+          var containsLink = false
+          word.enumerateAttribute(.link, in: NSRange(location: 0, length: word.length)) { value, _, _ in
+            if value != nil { containsLink = true }
+          }
+          if !containsLink, rect.intersects(bounds), let created = MotionLabWordLayer(
+            text: word, rect: rect, scale: window?.screen.scale ?? 2, host: layer) {
+            motionLabOverlays[animation.id] = created
+            overlay = created
+          }
+        }
+      }
+      if let overlay, let rect, p < 1 { overlay.update(rect: rect, progress: p) }
+      else if overlay != nil {
+        motionLabOverlays.removeValue(forKey: animation.id)?.remove()
+        overlay = nil
+      }
+      let alpha = overlay == nil ? CGFloat(p) : 0
+      textStorage.beginEditing()
+      appliedContents.enumerateAttribute(.foregroundColor, in: animation.range) { value, range, _ in
+        if p >= 1 {
+          if let value { self.textStorage.addAttribute(.foregroundColor, value: value, range: range) }
+          else { self.textStorage.removeAttribute(.foregroundColor, range: range) }
+        } else {
+          let color = (value as? UIColor) ?? defaultColor
+          self.textStorage.addAttribute(.foregroundColor, value: color.withAlphaComponent(color.cgColor.alpha * alpha), range: range)
+        }
+      }
+      textStorage.endEditing()
     }
   }
 
