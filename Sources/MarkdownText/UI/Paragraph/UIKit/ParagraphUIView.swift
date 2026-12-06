@@ -556,6 +556,8 @@ class ParagraphUIView: UITextView {
     guard let start = position(from: beginningOfDocument, offset: range.location),
           let end = position(from: start, offset: range.length),
           let textRange = textRange(from: start, to: end) else { return nil }
+    let rects = selectionRects(for: textRange).map(\.rect).filter { $0.width > 0 && $0.height > 0 }
+    guard rects.count <= 1 else { return nil }
     let rect = firstRect(for: textRange)
     guard !rect.isNull, !rect.isInfinite, rect.width.isFinite, rect.height.isFinite,
           rect.width > 0, rect.height > 0, rect.width <= bounds.width + 1 else { return nil }
@@ -577,12 +579,19 @@ class ParagraphUIView: UITextView {
         rect = motionLabRect(for: animation.range)
         if overlay == nil, let rect, !motionLabAttempted.contains(animation.id) {
           motionLabAttempted.insert(animation.id)
-          let word = appliedContents.attributedSubstring(from: animation.range)
+          let word = NSMutableAttributedString(attributedString: appliedContents.attributedSubstring(from: animation.range))
+          word.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: word.length)) { value, range, _ in
+            if value == nil { word.addAttribute(.foregroundColor, value: defaultColor, range: range) }
+          }
           var containsLink = false
           word.enumerateAttribute(.link, in: NSRange(location: 0, length: word.length)) { value, _, _ in
             if value != nil { containsLink = true }
           }
-          if !containsLink, rect.intersects(bounds), let created = MotionLabWordLayer(
+          let prefix = (appliedContents.string as NSString)
+          let startsAtWordBoundary = animation.range.location == 0 ||
+            prefix.substring(with: prefix.rangeOfComposedCharacterSequence(at: animation.range.location - 1))
+              .unicodeScalars.allSatisfy { CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.punctuationCharacters.contains($0) }
+          if !containsLink, startsAtWordBoundary, rect.intersects(bounds), let created = MotionLabWordLayer(
             text: word, rect: rect, scale: window?.screen.scale ?? 2, host: layer) {
             motionLabOverlays[animation.id] = created
             overlay = created
