@@ -14,6 +14,11 @@ public enum MarkdownParagraphLayout: Equatable, Sendable {
   /// Follow the host's RTL/LTR interface for prose, headings and list paragraphs.
   /// Explicit paragraph alignment and rich block renderers remain intact.
   case interface
+  /// Follow the first strong bidi character of each paragraph independently.
+  /// Neutral-only paragraphs fall back to the interface. Explicit styles and
+  /// rich blocks are preserved. This is opt-in for ML-231, not a change to
+  /// the original Hanlin layout contract.
+  case contentDirection
 }
 
 private struct MarkdownParagraphLayoutKey: EnvironmentKey {
@@ -35,7 +40,7 @@ public extension View {
 
 extension MarkdownParagraphLayout {
   func applying(to contents: NSMutableAttributedString, direction: LayoutDirection) -> NSMutableAttributedString {
-    guard self == .interface, contents.length > 0 else { return contents }
+    guard self != .natural, contents.length > 0 else { return contents }
     let result = NSMutableAttributedString(attributedString: contents)
     let text = result.string as NSString
     var offset = 0
@@ -53,16 +58,22 @@ extension MarkdownParagraphLayout {
       // A table, code block, quote or image owns its native layout internally.
       if containsRichBlock { continue }
       #endif
+      let contentDirection = self == .contentDirection
+        ? MarkdownBidiDirection.firstStrong(in: result.string, range: range) : nil
+      let resolved: NSWritingDirection = contentDirection ??
+        (direction == .rightToLeft ? .rightToLeft : .leftToRight)
       result.enumerateAttribute(.paragraphStyle, in: range) { value, span, _ in
         let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
           ?? NSMutableParagraphStyle()
         if style.alignment == .natural {
-          style.alignment = direction == .rightToLeft ? .right : .left
-          style.baseWritingDirection = direction == .rightToLeft ? .rightToLeft : .leftToRight
+          let flow = self == .contentDirection && style.baseWritingDirection != .natural
+            ? style.baseWritingDirection : resolved
+          style.alignment = flow == .rightToLeft ? .right : .left
+          style.baseWritingDirection = flow
         }
         result.addAttribute(.paragraphStyle, value: style, range: span)
       }
-      if direction == .rightToLeft {
+      if resolved == .rightToLeft {
         Self.embedLeftToRightQuotations(in: result, original: contents, range: range)
       }
     }

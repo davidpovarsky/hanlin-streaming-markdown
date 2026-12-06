@@ -282,9 +282,18 @@ class ParagraphUIView: UITextView {
 
     let edit = NativeTextEditPlan(old: oldAttributedString, new: finalString)
     let pureAppend = edit.replacedRange.length == 0 && edit.replacedRange.location == oldContentLength
+    let textAppend = newContents.length > oldContentLength && edit.unchangedTextPrefixLength == oldContentLength
+    // A stream can complete a word or change paragraph direction/style without
+    // changing its logical prefix. Only the genuinely appended range is new.
+    let continuesWord = textAppend && oldContentLength > 0 &&
+      !((finalString.string as NSString).substring(with: (finalString.string as NSString).rangeOfComposedCharacterSequence(at: oldContentLength - 1)).unicodeScalars.allSatisfy {
+        CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.punctuationCharacters.contains($0)
+      }) && !((finalString.string as NSString).substring(with: (finalString.string as NSString).rangeOfComposedCharacterSequence(at: oldContentLength)).unicodeScalars.allSatisfy {
+        CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.punctuationCharacters.contains($0)
+      })
     // In ML-231 mode, ongoing animations survive consecutive append-only
     // deltas. A speculative Markdown rewrite settles the previous ranges.
-    if !(wordAnimationStyle == .motionLab && animatedByWord && pureAppend && !wasSelecting) {
+    if !(wordAnimationStyle == .motionLab && animatedByWord && pureAppend && !continuesWord && !wasSelecting) {
       tearDownDisplayLink()
       finishPendingAnimations(using: oldAttributedString)
     }
@@ -310,7 +319,7 @@ class ParagraphUIView: UITextView {
     let newContentLength = finalString.length - oldContentLength
 
     if animatedByWord, newContentLength > 0,
-       wordAnimationStyle != .motionLab || (pureAppend && !wasSelecting) {
+       wordAnimationStyle != .motionLab || (textAppend && !wasSelecting) {
       // Animate word by word
       let newContentRange = NSRange(location: oldContentLength, length: newContentLength)
       var wordRanges = attributedText.splitIntoWords(withIn: newContentRange)
@@ -318,7 +327,8 @@ class ParagraphUIView: UITextView {
       if motionLab {
         // Never delay whitespace or rich attachments. Bound a very large burst
         // to the latest 24 words so the native renderer stays responsive.
-        wordRanges = wordRanges.filter { range in
+        wordRanges = wordRanges.map { NSIntersectionRange($0, newContentRange) }.filter { range in
+          guard range.length > 0 else { return false }
           let word = finalString.attributedSubstring(from: range)
           guard !word.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
           var rich = false
@@ -552,16 +562,33 @@ class ParagraphUIView: UITextView {
     }
   }
 
-  private func motionLabRect(for range: NSRange) -> CGRect? {
-    guard let start = position(from: beginningOfDocument, offset: range.location),
+  struct MotionLabGeometry {
+    let rect: CGRect
+    let direction: NSWritingDirection
+  }
+
+  /// Native selection rectangles are already positioned in visual order by
+  /// TextKit. Their direction is the resolved run, not the app's direction.
+  func motionLabGeometry(for range: NSRange) -> MotionLabGeometry? {
+    guard range.length > 0, range.location != NSNotFound,
+          NSMaxRange(range) <= appliedContents.length,
+          let start = position(from: beginningOfDocument, offset: range.location),
           let end = position(from: start, offset: range.length),
           let textRange = textRange(from: start, to: end) else { return nil }
-    let rects = selectionRects(for: textRange).map(\.rect).filter { $0.width > 0 && $0.height > 0 }
-    guard rects.count <= 1 else { return nil }
-    let rect = firstRect(for: textRange)
+    let segments = selectionRects(for: textRange).filter { $0.rect.width > 0 && $0.rect.height > 0 }
+    guard segments.count == 1, let segment = segments.first else { return nil }
+    let rect = segment.rect.standardized
     guard !rect.isNull, !rect.isInfinite, rect.width.isFinite, rect.height.isFinite,
+          rect.minX.isFinite, rect.minY.isFinite,
           rect.width > 0, rect.height > 0, rect.width <= bounds.width + 1 else { return nil }
-    return rect
+    let word = (appliedContents.string as NSString).substring(with: range)
+    guard !MarkdownBidiDirection.containsBothStrongDirections(word),
+          let strong = MarkdownBidiDirection.firstStrong(in: word) else { return nil }
+    let direction = segment.writingDirection == .natural ? strong : segment.writingDirection
+    // An explicitly overridden or contextually ambiguous run is best drawn by
+    // TextKit itself, rather than by an independently shaped word.
+    guard direction == strong else { return nil }
+    return MotionLabGeometry(rect: rect, direction: direction)
   }
 
   private func updateMotionLabWords() {
@@ -574,10 +601,11 @@ class ParagraphUIView: UITextView {
             NSMaxRange(animation.range) <= textStorage.length else { continue }
       let p = motionLabWordProgress((now - animation.startTime) / animation.duration)
       var overlay = motionLabOverlays[animation.id]
-      var rect: CGRect?
+      var geometry: MotionLabGeometry?
       if p < 1 && now >= animation.startTime && window != nil {
-        rect = motionLabRect(for: animation.range)
-        if overlay == nil, let rect, !motionLabAttempted.contains(animation.id) {
+        geometry = motionLabGeometry(for: animation.range)
+        if overlay == nil, let geometry, !motionLabAttempted.contains(animation.id) {
+          let rect = geometry.rect
           motionLabAttempted.insert(animation.id)
           let word = NSMutableAttributedString(attributedString: appliedContents.attributedSubstring(from: animation.range))
           word.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: word.length)) { value, range, _ in
@@ -592,13 +620,13 @@ class ParagraphUIView: UITextView {
             prefix.substring(with: prefix.rangeOfComposedCharacterSequence(at: animation.range.location - 1))
               .unicodeScalars.allSatisfy { CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.punctuationCharacters.contains($0) }
           if !containsLink, startsAtWordBoundary, rect.intersects(bounds), let created = MotionLabWordLayer(
-            text: word, rect: rect, scale: window?.screen.scale ?? 2, host: layer) {
+            text: word, rect: rect, direction: geometry.direction, scale: window?.screen.scale ?? 2, host: layer) {
             motionLabOverlays[animation.id] = created
             overlay = created
           }
         }
       }
-      if let overlay, let rect, p < 1 { overlay.update(rect: rect, progress: p) }
+      if let overlay, let geometry, p < 1 { overlay.update(rect: geometry.rect, progress: p) }
       else if overlay != nil {
         motionLabOverlays.removeValue(forKey: animation.id)?.remove()
         overlay = nil
