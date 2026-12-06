@@ -575,20 +575,57 @@ class ParagraphUIView: UITextView {
           let start = position(from: beginningOfDocument, offset: range.location),
           let end = position(from: start, offset: range.length),
           let textRange = textRange(from: start, to: end) else { return nil }
-    let segments = selectionRects(for: textRange).filter { $0.rect.width > 0 && $0.rect.height > 0 }
-    guard segments.count == 1, let segment = segments.first else { return nil }
-    let rect = segment.rect.standardized
-    guard !rect.isNull, !rect.isInfinite, rect.width.isFinite, rect.height.isFinite,
-          rect.minX.isFinite, rect.minY.isFinite,
-          rect.width > 0, rect.height > 0, rect.width <= bounds.width + 1 else { return nil }
     let word = (appliedContents.string as NSString).substring(with: range)
     guard !MarkdownBidiDirection.containsBothStrongDirections(word),
           let strong = MarkdownBidiDirection.firstStrong(in: word) else { return nil }
-    let direction = segment.writingDirection == .natural ? strong : segment.writingDirection
-    // An explicitly overridden or contextually ambiguous run is best drawn by
-    // TextKit itself, rather than by an independently shaped word.
-    guard direction == strong else { return nil }
-    return MotionLabGeometry(rect: rect, direction: direction)
+
+    func valid(_ rect: CGRect) -> Bool {
+      !rect.isNull && !rect.isInfinite && rect.width.isFinite && rect.height.isFinite &&
+        rect.minX.isFinite && rect.minY.isFinite && rect.width > 0 && rect.height > 0 &&
+        rect.width <= bounds.width + 1
+    }
+
+    let segments = selectionRects(for: textRange).filter { valid($0.rect) }
+    if segments.count == 1, let segment = segments.first,
+       segment.writingDirection == strong || segment.writingDirection == .natural {
+      return MotionLabGeometry(rect: segment.rect.standardized, direction: strong)
+    }
+
+    // TextKit sometimes reports the paragraph's writing direction for an
+    // embedded opposite-direction run. Confirm the direction physically
+    // using the native rects of its graphemes; do not mirror a paragraph or
+    // guess where the isolated word should be drawn. Reject wrapped or
+    // non-contiguous runs rather than covering neighbouring glyphs.
+    guard word.count <= 96 else { return nil }
+    let source = appliedContents.string as NSString
+    var glyphs: [CGRect] = []
+    var offset = range.location
+    while offset < NSMaxRange(range) {
+      let grapheme = source.rangeOfComposedCharacterSequence(at: offset)
+      guard grapheme.location == offset, NSMaxRange(grapheme) <= NSMaxRange(range),
+            let glyphStart = position(from: beginningOfDocument, offset: offset),
+            let glyphEnd = position(from: glyphStart, offset: grapheme.length),
+            let glyphRange = self.textRange(from: glyphStart, to: glyphEnd) else { return nil }
+      let glyph = firstRect(for: glyphRange).standardized
+      guard valid(glyph) else { return nil }
+      glyphs.append(glyph)
+      offset = NSMaxRange(grapheme)
+    }
+    guard let first = glyphs.first, let last = glyphs.last else { return nil }
+    let tolerance = max(1, first.height * 0.15)
+    guard glyphs.allSatisfy({ abs($0.midY - first.midY) <= tolerance }) else { return nil }
+    if glyphs.count > 1 {
+      if strong == .leftToRight && last.midX <= first.midX { return nil }
+      if strong == .rightToLeft && last.midX >= first.midX { return nil }
+    }
+    let sorted = glyphs.sorted { $0.minX < $1.minX }
+    var rect = sorted[0]
+    for glyph in sorted.dropFirst() {
+      guard glyph.minX <= rect.maxX + 3 else { return nil }
+      rect = rect.union(glyph)
+    }
+    guard valid(rect) else { return nil }
+    return MotionLabGeometry(rect: rect, direction: strong)
   }
 
   private func updateMotionLabWords() {
