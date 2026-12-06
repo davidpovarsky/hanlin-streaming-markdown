@@ -18,6 +18,8 @@ public struct DocumentView: View {
   @Environment(\.markdownDocumentSelectionMode) private var documentSelectionMode
   #endif
 
+  @Environment(\.markdownLiveParagraphRenderer) private var liveParagraphRenderer
+
   let renderableDocument: RenderableDocument
   let config: MarkdownRenderConfig
 
@@ -64,7 +66,12 @@ public struct DocumentView: View {
 
   @ViewBuilder private var documentContent: some View {
     #if canImport(UIKit)
-    if case .paragraph(let id, let contents)? = renderableDocument.selectionDocument {
+    if liveParagraphRenderer != nil && !documentSelectionMode {
+      // During the optional live presentation, use the same parser's
+      // individual blocks. Rich blocks keep their established renderers.
+      // The canonical continuous selection document resumes on completion.
+      BlockView(renderables: renderableDocument.renderables)
+    } else if case .paragraph(let id, let contents)? = renderableDocument.selectionDocument {
       if documentSelectionMode {
         ParagraphView(contents: contents, scrolls: true)
           .environment(\.markdownSelectionBlockID, id)

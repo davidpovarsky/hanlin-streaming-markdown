@@ -31,6 +31,7 @@ struct SingleBlockView: View {
   @Environment(\.markdownCodeBlockRenderer) var codeBlockRenderer: MarkdownCodeBlockRenderer?
   @Environment(\.markdownCodeBlockFenceClosure) var fenceClosure: [String: Bool]
   @Environment(\.markdownEmbeddedBlockRenderer) var embeddedRenderer
+  @Environment(\.markdownLiveParagraphRenderer) private var liveParagraphRenderer
 
   let renderable: MarkdownRenderable
 
@@ -46,9 +47,13 @@ struct SingleBlockView: View {
           .transition(.opacity)
           .accessibilityAddTraits(.isHeader)
       case .paragraph(let id, let contents):
-        ParagraphView(contents: contents, lineSpacing: id.hasPrefix("hanlin-continuous:") ? nil : 5)
-          .fixedSize(horizontal: false, vertical: true)
-          .transition(.opacity)
+        if let live = liveParagraphRenderer?(NSAttributedString(attributedString: contents)) {
+          live.fixedSize(horizontal: false, vertical: true).transition(.identity)
+        } else {
+          ParagraphView(contents: contents, lineSpacing: id.hasPrefix("hanlin-continuous:") ? nil : 5)
+            .fixedSize(horizontal: false, vertical: true)
+            .transition(.opacity)
+        }
       case .latex(_, let latexString):
         ScrollView(.horizontal) {
           HStack(spacing: 0) {
