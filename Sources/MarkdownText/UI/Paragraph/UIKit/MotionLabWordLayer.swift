@@ -1,6 +1,6 @@
 #if canImport(UIKit)
 import UIKit
-import CoreImage
+import Accelerate
 import CoreText
 
 /// A transient, noninteractive raster of a native attributed word. The real
@@ -9,7 +9,6 @@ import CoreText
 /// Two cached blur levels blend into the sharp image as the original 0.4 s
 /// reveal settles. Links, attachments and uncertain geometry use native fade.
 final class MotionLabWordLayer {
-  private static let context = CIContext(options: [.cacheIntermediates: false])
   private let root = CALayer()
   private let sharp = CALayer()
   private let blur = CALayer()
@@ -58,12 +57,10 @@ final class MotionLabWordLayer {
       CTLineDraw(line, cg)
     }
     guard let cg = image.cgImage else { return nil }
-    let ci = CIImage(cgImage: cg)
-    func blurred(_ radius: CGFloat) -> CGImage? {
-      let filtered = ci.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: radius * scale])
-      return Self.context.createCGImage(filtered, from: ci.extent)
-    }
-    guard let strong = blurred(3), let weak = blurred(1.5) else { return nil }
+    // Small glyph rasters do not need a GPU/CIContext. Its first use can
+    // take longer than the reveal itself, particularly on a cold launch.
+    guard let strong = Self.blurred(cg, radius: 3 * scale),
+          let weak = Self.blurred(cg, radius: 1.5 * scale) else { return nil }
     for (layer, contents) in [(blur, strong), (middle, weak), (sharp, cg)] {
       layer.contents = contents
       layer.contentsScale = scale
@@ -73,6 +70,37 @@ final class MotionLabWordLayer {
     root.frame = rect.insetBy(dx: -pad, dy: -pad)
     root.opacity = 0
     host.addSublayer(root)
+  }
+
+  /// Three separable box passes approximate the original Gaussian on
+  /// premultiplied RGBA. The native CPU convolution has no shader warm-up.
+  private static func blurred(_ image: CGImage, radius: CGFloat) -> CGImage? {
+    let width = image.width, height = image.height
+    guard width > 0, height > 0, width <= 2400, height <= 480 else { return nil }
+    var first = vImage_Buffer(), second = vImage_Buffer()
+    guard vImageBuffer_Init(&first, vImagePixelCount(height), vImagePixelCount(width), 32, vImage_Flags(kvImageNoFlags)) == kvImageNoError else { return nil }
+    defer { free(first.data) }
+    guard vImageBuffer_Init(&second, vImagePixelCount(height), vImagePixelCount(width), 32, vImage_Flags(kvImageNoFlags)) == kvImageNoError else { return nil }
+    defer { free(second.data) }
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    let info = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
+    guard let context = CGContext(data: first.data, width: width, height: height,
+      bitsPerComponent: 8, bytesPerRow: first.rowBytes, space: colorSpace, bitmapInfo: info) else { return nil }
+    let rect = CGRect(x: 0, y: 0, width: width, height: height)
+    context.clear(rect)
+    context.draw(image, in: rect)
+    let kernel = UInt32(max(3, 2 * Int(radius.rounded()) + 1))
+    for _ in 0..<3 {
+      guard vImageBoxConvolve_ARGB8888(&first, &second, nil, 0, 0, kernel, kernel,
+        nil, vImage_Flags(kvImageEdgeExtend)) == kvImageNoError else { return nil }
+      swap(&first, &second)
+    }
+    // Copy bytes before freeing the scratch buffers.
+    let data = Data(bytes: first.data, count: first.rowBytes * height)
+    guard let provider = CGDataProvider(data: data as CFData) else { return nil }
+    return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
+      bytesPerRow: first.rowBytes, space: colorSpace, bitmapInfo: CGBitmapInfo(rawValue: info),
+      provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
   }
 
   func update(rect: CGRect, progress: Double) {

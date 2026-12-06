@@ -115,7 +115,9 @@ class ParagraphUIView: UITextView {
   private var activeAnimations: [FadeAnimationData] = []
   private var wordAnimationStyle: MarkdownWordAnimationStyle = .standard
   private var motionLabOverlays: [UUID: MotionLabWordLayer] = [:]
-  private var motionLabAttempted: Set<UUID> = []
+  private var motionLabActualStarts: [UUID: CFTimeInterval] = [:]
+  // One start clock per word. Preparation time must never consume its reveal.
+  private var motionLabNextStart: CFTimeInterval = 0
 
   func configureWordAnimation(style: MarkdownWordAnimationStyle, enabled: Bool) {
     if wordAnimationStyle != style || (!enabled && wordAnimationStyle == .motionLab) {
@@ -337,10 +339,26 @@ class ParagraphUIView: UITextView {
           }
           return !rich
         }
-        wordRanges = Array(wordRanges.suffix(max(0, 24 - activeAnimations.count)))
+        // Keep a bounded queue without revealing a newer word ahead of
+        // older hidden words when a provider emits a large burst.
+        let overflow = max(0, activeAnimations.count + wordRanges.count - 24)
+        if overflow > 0 {
+          let count = min(overflow, activeAnimations.count)
+          let retiring = Array(activeAnimations.prefix(count))
+          for animation in retiring {
+            restoreMotionLabWord(animation.range, using: finalString)
+            motionLabOverlays.removeValue(forKey: animation.id)?.remove()
+            motionLabActualStarts.removeValue(forKey: animation.id)
+          }
+          activeAnimations.removeFirst(count)
+          if activeAnimations.isEmpty { motionLabNextStart = 0 }
+          wordRanges = Array(wordRanges.suffix(max(0, 24 - activeAnimations.count)))
+        }
       }
       let wordCount = max(1, wordRanges.count)
-      let delayBetweenWords = motionLab ? 0.075 : ParagraphAnimationConstants.delayBetweenWordsRatio / Double(wordCount)
+      let delayBetweenWords = motionLab
+        ? min(0.075, 0.15 / Double(max(1, wordCount - 1)))
+        : ParagraphAnimationConstants.delayBetweenWordsRatio / Double(wordCount)
       let baseStartTime = CACurrentMediaTime()
       for (index, wordRange) in wordRanges.enumerated() {
         let animationData = FadeAnimationData(
@@ -351,7 +369,13 @@ class ParagraphUIView: UITextView {
         activeAnimations.append(animationData)
       }
 
-      updateTextViewWithCurrentAnimations()
+      if motionLab {
+        // Hide appended glyphs immediately, but prepare on the first display
+        // frame, after native layout is available. No synchronous GPU work.
+        updateMotionLabWords(prepareNewWords: false)
+      } else {
+        updateTextViewWithCurrentAnimations()
+      }
 
       if !activeAnimations.isEmpty && fadeAnimationDisplayLink == nil {
         setUpDisplayLink()
@@ -383,7 +407,8 @@ class ParagraphUIView: UITextView {
     activeAnimations.removeAll()
     motionLabOverlays.values.forEach { $0.remove() }
     motionLabOverlays.removeAll()
-    motionLabAttempted.removeAll()
+    motionLabActualStarts.removeAll()
+    motionLabNextStart = 0
   }
 
   private func setupView() {
@@ -501,14 +526,19 @@ class ParagraphUIView: UITextView {
       finishPendingAnimations(using: appliedContents)
       return
     }
-    let currentTime = CACurrentMediaTime()
     var completedAnimations: [UUID] = []
 
     updateTextViewWithCurrentAnimations()
 
-    // Remove completed animations
+    // ML-231 starts only after a real frame has prepared the word.
+    let currentTime = CACurrentMediaTime()
     for animation in activeAnimations {
-      let elapsed = currentTime - animation.startTime
+      let start: CFTimeInterval
+      if wordAnimationStyle == .motionLab {
+        guard let actual = motionLabActualStarts[animation.id] else { continue }
+        start = actual
+      } else { start = animation.startTime }
+      let elapsed = currentTime - start
       let progress = elapsed / animation.duration
 
       if progress >= 1.0 {
@@ -518,10 +548,11 @@ class ParagraphUIView: UITextView {
     activeAnimations.removeAll { completedAnimations.contains($0.id) }
     for id in completedAnimations {
       motionLabOverlays.removeValue(forKey: id)?.remove()
-      motionLabAttempted.remove(id)
+      motionLabActualStarts.removeValue(forKey: id)
     }
 
     if activeAnimations.isEmpty {
+      motionLabNextStart = 0
       tearDownDisplayLink()
     }
   }
@@ -628,22 +659,31 @@ class ParagraphUIView: UITextView {
     return MotionLabGeometry(rect: rect, direction: strong)
   }
 
-  private func updateMotionLabWords() {
-    let now = CACurrentMediaTime()
+  private func restoreMotionLabWord(_ range: NSRange, using canonical: NSAttributedString) {
+    guard NSMaxRange(range) <= canonical.length, NSMaxRange(range) <= textStorage.length else { return }
+    textStorage.beginEditing()
+    canonical.enumerateAttribute(.foregroundColor, in: range) { value, span, _ in
+      if let value { self.textStorage.addAttribute(.foregroundColor, value: value, range: span) }
+      else { self.textStorage.removeAttribute(.foregroundColor, range: span) }
+    }
+    textStorage.endEditing()
+  }
+
+  private func updateMotionLabWords(prepareNewWords: Bool = true) {
     let defaultColor = UIColor(Color.Theme.Foreground.Primary.Primary750)
-    // Use canonical attributes, not already-faded colors. The overlay is
-    // purely visual; native text storage retains the original characters.
+    // Snapshot layout before touching foreground attributes. When preparation
+    // takes longer than a frame, the full reveal still starts from zero.
     for animation in activeAnimations {
       guard NSMaxRange(animation.range) <= appliedContents.length,
             NSMaxRange(animation.range) <= textStorage.length else { continue }
-      let p = motionLabWordProgress((now - animation.startTime) / animation.duration)
       var overlay = motionLabOverlays[animation.id]
       var geometry: MotionLabGeometry?
-      if p < 1 && now >= animation.startTime && window != nil {
+      let now = CACurrentMediaTime()
+      if motionLabActualStarts[animation.id] == nil, prepareNewWords,
+         window != nil, now >= max(animation.startTime, motionLabNextStart) {
         geometry = motionLabGeometry(for: animation.range)
-        if overlay == nil, let geometry, !motionLabAttempted.contains(animation.id) {
+        if let geometry {
           let rect = geometry.rect
-          motionLabAttempted.insert(animation.id)
           let word = NSMutableAttributedString(attributedString: appliedContents.attributedSubstring(from: animation.range))
           word.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: word.length)) { value, range, _ in
             if value == nil { word.addAttribute(.foregroundColor, value: defaultColor, range: range) }
@@ -662,9 +702,26 @@ class ParagraphUIView: UITextView {
             overlay = created
           }
         }
+        let ready = CACurrentMediaTime()
+        motionLabActualStarts[animation.id] = ready
+        // Keep the intended cadence for ordinary streams, but compress a
+        // backlog instead of drifting further behind the provider.
+        let pending = activeAnimations.reduce(0) {
+          $0 + (motionLabActualStarts[$1.id] == nil ? 1 : 0)
+        }
+        motionLabNextStart = ready + max(0.012, min(0.075, 0.15 / Double(max(1, pending))))
       }
-      if let overlay, let geometry, p < 1 { overlay.update(rect: geometry.rect, progress: p) }
-      else if overlay != nil {
+      let p = motionLabActualStarts[animation.id].map {
+        motionLabWordProgress((CACurrentMediaTime() - $0) / animation.duration)
+      } ?? 0
+      if let current = overlay, p < 1 {
+        if geometry == nil { geometry = motionLabGeometry(for: animation.range) }
+        if let geometry { current.update(rect: geometry.rect, progress: p) }
+        else {
+          motionLabOverlays.removeValue(forKey: animation.id)?.remove()
+          overlay = nil
+        }
+      } else if overlay != nil {
         motionLabOverlays.removeValue(forKey: animation.id)?.remove()
         overlay = nil
       }
@@ -681,6 +738,12 @@ class ParagraphUIView: UITextView {
       }
       textStorage.endEditing()
     }
+  }
+
+  /// Internal diagnostic snapshot: real scheduled words and their presentation
+  /// clocks, not a second animation engine. Used by live native regression tests.
+  var motionLabFrameState: [(range: NSRange, start: CFTimeInterval?, hasOverlay: Bool)] {
+    activeAnimations.map { ($0.range, motionLabActualStarts[$0.id], motionLabOverlays[$0.id] != nil) }
   }
 
   private func setUpDisplayLink() {
