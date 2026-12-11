@@ -38,7 +38,7 @@ struct PinchZoomView: View {
     GeometryReader { geometry in
       image
         .resizable()
-        .scaledToFit()
+        .aspectRatio(contentMode: .fit)
         .scaleEffect(scale * activeScale)
         .offset(offset)
         .background(
