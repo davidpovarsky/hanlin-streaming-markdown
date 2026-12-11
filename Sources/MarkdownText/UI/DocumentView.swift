@@ -14,6 +14,11 @@ import SwiftUI
 @Equatable
 public struct DocumentView: View {
   @StateObject var controller: MarkdownController
+  #if canImport(UIKit)
+  @Environment(\.markdownDocumentSelectionMode) private var documentSelectionMode
+  #endif
+
+  @Environment(\.markdownLiveParagraphRenderer) private var liveParagraphRenderer
 
   let renderableDocument: RenderableDocument
   let config: MarkdownRenderConfig
@@ -34,8 +39,9 @@ public struct DocumentView: View {
   }
 
   public var body: some View {
-    BlockView(renderables: renderableDocument.renderables)
+    documentContent
     .environment(\.markdownConfig, config)
+    .environment(\.markdownCodeBlockFenceClosure, renderableDocument.codeBlockFenceClosure)
     .environment(\.markdownController, controller)
     .task {
       await controller.onAppear(markdown: renderableDocument)
@@ -56,6 +62,31 @@ public struct DocumentView: View {
         controller.isTextSelectionRequested = false
       }
     }
+  }
+
+  @ViewBuilder private var documentContent: some View {
+    #if canImport(UIKit)
+    if liveParagraphRenderer != nil && !documentSelectionMode {
+      // During the optional live presentation, use the same parser's
+      // individual blocks. Rich blocks keep their established renderers.
+      // The canonical continuous selection document resumes on completion.
+      BlockView(renderables: renderableDocument.renderables)
+    } else if case .paragraph(let id, let contents)? = renderableDocument.selectionDocument {
+      if documentSelectionMode {
+        ParagraphView(contents: contents, scrolls: true)
+          .environment(\.markdownSelectionBlockID, id)
+          .environment(\.markdownLongPressPreview, nil)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+      } else {
+        BlockView(renderables: renderableDocument.selectionRenderables ?? renderableDocument.renderables)
+          .environment(\.markdownSelectionDocument, contents)
+      }
+    } else {
+      BlockView(renderables: renderableDocument.renderables)
+    }
+    #else
+    BlockView(renderables: renderableDocument.renderables)
+    #endif
   }
 }
 

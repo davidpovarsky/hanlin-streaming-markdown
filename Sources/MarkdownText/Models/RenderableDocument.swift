@@ -17,6 +17,9 @@ import AppKit
 /// the heavyweight step; rendering it is cheap.
 public struct RenderableDocument: Equatable, Sendable {
   let renderables: [MarkdownRenderable]
+  let codeBlockFenceClosure: [String: Bool]
+  let selectionRenderables: [MarkdownRenderable]?
+  let selectionDocument: MarkdownRenderable?
 
   var containsCodeBlock: Bool {
     return renderables.contains(where: { $0.isCodeBlock })
@@ -35,7 +38,31 @@ public struct RenderableDocument: Equatable, Sendable {
   ///   - document: The parsed markdown tree.
   ///   - config: Styling and behavior used during conversion.
   public init(document: Markdown.Document, config: MarkdownRenderConfig) async {
-    self.renderables = document.convert(with: config)
+    await self.init(document: document, config: config, sourceText: nil)
+  }
+
+  init(document: Markdown.Document, config: MarkdownRenderConfig, sourceText: String?) async {
+    let blocks = document.convert(with: config)
+    self.init(renderables: blocks,
+      fenceClosure: sourceText.map { Self.fenceClosure(in: document, source: $0) } ?? [:], config: config)
+  }
+
+  init(renderables blocks: [MarkdownRenderable], fenceClosure: [String: Bool], config: MarkdownRenderConfig) {
+    self.renderables = blocks
+    self.codeBlockFenceClosure = fenceClosure
+    #if canImport(UIKit)
+    if config.textSelectionConfig.continuousSelection {
+      let selection = MarkdownSelectionDocument.build(blocks, config: config)
+      self.selectionRenderables = selection.groups
+      self.selectionDocument = selection.document
+    } else {
+      self.selectionRenderables = nil
+      self.selectionDocument = nil
+    }
+    #else
+    self.selectionRenderables = nil
+    self.selectionDocument = nil
+    #endif
   }
 
   /// Construct a renderable wrapping a single plain-text paragraph styled
@@ -55,6 +82,9 @@ public struct RenderableDocument: Equatable, Sendable {
 
   init(renderables: [MarkdownRenderable]) {
     self.renderables = renderables
+    self.codeBlockFenceClosure = [:]
+    self.selectionRenderables = nil
+    self.selectionDocument = nil
   }
 
   /// An empty document, equivalent to `RenderableDocument(plainText: "", …)`
@@ -98,6 +128,8 @@ extension MarkdownRenderable {
       return ([headerLine] + rowLines).joined(separator: "\n")
     case .blockQuote(_, let item):
       return item.quoteType.plainText
+    case .embedded(_, let text):
+      return text.isEmpty ? nil : text
     case .thematicBreak:
       return nil
     case .image(_, let data):

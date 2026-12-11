@@ -10,7 +10,7 @@ import XCTest
 
 final class LaTexPreProcessorTests: XCTestCase {
 
-  let preprocessor = LaTexPreProcessorImpl()
+  private let preprocessor = ReadableMathPreprocessor()
 
   func testNoLatex() throws {
     let testString = "Your string with (parentheticals), [square parentheticals], and money, like $5. That's a lot of $$!"
@@ -276,6 +276,58 @@ final class LaTexPreProcessorTests: XCTestCase {
     XCTAssertEqual(expected, processed)
   }
 
+  func testEscapedCurrencyDoesNotHideMultipleFollowingFormulas() {
+    let input = #"מחיר 👩🏽‍💻 \$10 ($x^2$), \$20 ($y+1$). שלום"#
+    let expected = #"מחיר 👩🏽‍💻 \$10 (`\(x^2\)`), \$20 (`\(y+1\)`). שלום"#
+    XCTAssertEqual(preprocessor.process(input: input), expected)
+  }
+
+  func testEscapedDollarInsideFormulaIsNotAClosingDelimiter() {
+    let input = #"Price $\text{\$10} + x$ then $y$."#
+    let expected = #"Price `\(\text{\$10} + x\)` then `\(y\)`."#
+    XCTAssertEqual(preprocessor.process(input: input), expected)
+  }
+
+  func testOddAndEvenBackslashesPreserveDelimiterMeaning() {
+    for count in 1...4 {
+      let prefix = String(repeating: "\\", count: count)
+      let input = prefix + "$x$ and $y$"
+      let first = count.isMultiple(of: 2) ? #"`\(x\)`"# : "$x$"
+      XCTAssertEqual(preprocessor.processInlineMath(input: input),
+                     prefix + first + #" and `\(y\)`"#, "Backslash count: \(count)")
+    }
+  }
+
+  func testEscapedCurrencyKeepsIncompleteStreamingFormulaLiteral() {
+    let prefix = #"Price \$10 ("#
+    for suffix in ["$", "$x", "$x^", "$x^2"] {
+      XCTAssertEqual(preprocessor.process(input: prefix + suffix), prefix + suffix)
+    }
+    XCTAssertEqual(preprocessor.process(input: prefix + "$x^2$)"),
+                   prefix + #"`\(x^2\)`)"#)
+  }
+
+  func testEscapedCurrencyAndCodeExamplesStayLiteralAroundMath() {
+    let input = #"`Price \$10 and $x$` then $y$."#
+    let expected = #"`Price \$10 and $x$` then `\(y\)`."#
+    XCTAssertEqual(preprocessor.process(input: input), expected)
+    let fence = "```text\n" + #"Price \$10 and $x$"# + "\n```\n"
+    XCTAssertEqual(preprocessor.process(input: fence + "$y$"),
+                   fence + #"`\(y\)`"#)
+  }
+
+  func testDisabledDollarRulePreservesEscapesAndFormula() {
+    let input = #"Price \$10 ($x^2$). שלום"#
+    XCTAssertEqual(preprocessor.process(input: input,
+      matchingRules: [.inlineSlashBracket, .blockSlashBracket]), input)
+  }
+
+  func testRejectedEscapedParenthesisDoesNotHideFollowingMath() {
+    let input = #"\\(literal \(x\))"#
+    let expected = #"\\(literal `\(x\)`)"#
+    XCTAssertEqual(preprocessor.processInlineMath(input: input), expected)
+  }
+
   // MARK: - Matching-rule gating
 
   func testBlockDollarDisabledLeavesDollarsAsPlainText() {
@@ -310,5 +362,22 @@ final class LaTexPreProcessorTests: XCTestCase {
       matchingRules: [.inlineSlashBracket, .blockSlashBracket]
     )
     XCTAssertEqual(processed, expected)
+  }
+}
+
+private struct ReadableMathPreprocessor: LaTexPreProcessor {
+  private func readable(_ text: String) -> String {
+    text.replacingOccurrences(of: LaTexPreProcessorImpl.inlineCodePrefix, with: "\\(")
+      .replacingOccurrences(of: LaTexPreProcessorImpl.inlineCodeSuffix, with: "\\)")
+      .replacingOccurrences(of: LaTexPreProcessorImpl.customCodeType, with: "blockmath")
+  }
+  func process(input: String, matchingRules: [MarkdownParseOption.LatexMatching]) -> String {
+    readable(LaTexPreProcessorImpl().process(input: input, matchingRules: matchingRules))
+  }
+  func processInlineMath(input: String) -> String {
+    readable(LaTexPreProcessorImpl().processInlineMath(input: input))
+  }
+  func processBlockMath(input: String) -> String {
+    readable(LaTexPreProcessorImpl().processBlockMath(input: input))
   }
 }

@@ -20,14 +20,165 @@ private struct CachedParagraphUIViewSize {
 }
 
 class ParagraphUIView: UITextView {
+  let selectionActivityID = UUID()
+  var onSelectionActivity: (@MainActor @Sendable (UUID, Bool) -> Void)?
+  var sourceBlockID: String?
+  private var isApplyingContents = false
+  var onSelectionChanged: (@MainActor (MarkdownTextSelection) -> Void)?
+  var onLongPressPreview: (@MainActor (UIView, CGPoint) -> Void)? {
+    didSet {
+      let enabled = onLongPressPreview != nil
+      if previewRecognizer.isEnabled != enabled { previewRecognizer.isEnabled = enabled }
+      if (oldValue != nil) != enabled { configureAccessibility(for: attributedText) }
+    }
+  }
+  /// A rich attachment has one atomic position in the enclosing document.
+  /// Its inner text keeps links, but never becomes a competing selection owner.
+  var usesEnclosingDocumentSelection = false {
+    didSet {
+      isSelectable = !usesEnclosingDocumentSelection
+      embeddedLinkRecognizer.isEnabled = usesEnclosingDocumentSelection
+      if oldValue != usesEnclosingDocumentSelection { configureAccessibility(for: attributedText) }
+    }
+  }
+  private lazy var embeddedLinkDelegate = MarkdownEmbeddedLinkGestureDelegate(textView: self)
+  private lazy var embeddedLinkRecognizer: UITapGestureRecognizer = {
+    let recognizer = UITapGestureRecognizer(target: self, action: #selector(openEmbeddedLink(_:)))
+    recognizer.delegate = embeddedLinkDelegate
+    recognizer.isEnabled = false
+    addGestureRecognizer(recognizer)
+    return recognizer
+  }()
+
+  @objc private func openEmbeddedLink(_ recognizer: UITapGestureRecognizer) {
+    guard recognizer.state == .ended, let url = embeddedLink(at: recognizer.location(in: self)) else { return }
+    onUrlTap(url)
+  }
+
+  /// UITextInput geometry is public and respects RTL, text insets and scrolling.
+  /// The nearest insertion position alone is insufficient: a blank-area tap
+  /// must not activate whichever link happens to be closest.
+  fileprivate func embeddedLink(at point: CGPoint) -> URL? {
+    guard usesEnclosingDocumentSelection, let nearest = closestPosition(to: point) else { return nil }
+    let offset = self.offset(from: beginningOfDocument, to: nearest)
+    for index in [offset, offset - 1] where index >= 0 && index < textStorage.length {
+      let character = (textStorage.string as NSString).rangeOfComposedCharacterSequence(at: index)
+      guard let start = position(from: beginningOfDocument, offset: character.location),
+            let end = position(from: start, offset: character.length), let range = textRange(from: start, to: end),
+            firstRect(for: range).insetBy(dx: -2, dy: -2).contains(point) else { continue }
+      let attributes = textStorage.attributes(at: character.location, effectiveRange: nil)
+      if let citation = (attributes[.attachment] as? InlineCitationAttachment)?.citationData { return citation.url }
+      if let url = Self.linkURL(in: attributes) { return url }
+    }
+    return nil
+  }
+
+  private static func linkURL(in attributes: [NSAttributedString.Key: Any]) -> URL? {
+    let value = attributes[.link]
+    if let url = value as? URL { return url }
+    if let string = value as? String { return URL(string: string) }
+    return nil
+  }
+
+  private lazy var previewDelegate = MarkdownPreviewGestureDelegate(textView: self)
+  private lazy var previewRecognizer: UILongPressGestureRecognizer = {
+    let recognizer = UILongPressGestureRecognizer(target: self, action: #selector(showMessagePreview(_:)))
+    recognizer.minimumPressDuration = 1.0
+    recognizer.allowableMovement = 10
+    recognizer.cancelsTouchesInView = false
+    recognizer.delaysTouchesBegan = false
+    recognizer.delaysTouchesEnded = false
+    recognizer.delegate = previewDelegate
+    recognizer.isEnabled = false
+    addGestureRecognizer(recognizer)
+    return recognizer
+  }()
+
+  @objc private func showMessagePreview(_ recognizer: UILongPressGestureRecognizer) {
+    guard recognizer.state == .began, window != nil, let action = onLongPressPreview else { return }
+    let location = recognizer.location(in: self)
+    resignFirstResponder()
+    action(self, location)
+  }
+
+  override func becomeFirstResponder() -> Bool {
+    let accepted = super.becomeFirstResponder()
+    if accepted { onSelectionActivity?(selectionActivityID, selectedRange.length > 0) }
+    return accepted
+  }
+
   private static let jsonEncoder = JSONEncoder()
   static let animationDuration: CFTimeInterval = ParagraphAnimationConstants.fadeInDuration
 
   private(set) var paragraphContents: NSMutableAttributedString = NSMutableAttributedString()
+  private var appliedContents: NSAttributedString = NSAttributedString(string: "")
   private(set) var lineSpacing: CGFloat?
   private var activeAnimations: [FadeAnimationData] = []
+  private var wordAnimationStyle: MarkdownWordAnimationStyle = .standard
+  private var motionLabOverlays: [UUID: MotionLabWordLayer] = [:]
+  private var motionLabAttempted: Set<UUID> = []
+
+  func configureWordAnimation(style: MarkdownWordAnimationStyle, enabled: Bool) {
+    if wordAnimationStyle != style || (!enabled && wordAnimationStyle == .motionLab) {
+      tearDownDisplayLink()
+      finishPendingAnimations(using: appliedContents)
+    }
+    wordAnimationStyle = style
+  }
+
   private var fadeAnimationDisplayLink: CADisplayLink?
   private var cachedSize: CachedParagraphUIViewSize?
+
+  private(set) var attachmentEnvironment: EnvironmentValues?
+  private let attachmentProviders = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
+
+  func setAttachmentEnvironment(_ environment: EnvironmentValues?) {
+    attachmentEnvironment = environment
+    if environment == nil {
+      // A transient provider can retire before its document-owned host. Clear
+      // the attachments already owned by this text storage at final teardown.
+      textStorage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: textStorage.length)) { value, _, _ in
+        (value as? MarkdownRichBlockAttachment)?.clearHostedContent()
+      }
+    }
+    for provider in attachmentProviders.allObjects { provider.refreshEnvironment() }
+  }
+
+  func registerAttachmentProvider(_ provider: MarkdownRichBlockViewProvider) {
+    attachmentProviders.add(provider)
+  }
+
+  func attachmentSizeDidChange() {
+    invalidateCachedSize()
+    invalidateIntrinsicContentSize()
+    setNeedsLayout()
+  }
+
+  /// Materialize owners only for the changed tail. Canonical attributes remain
+  /// untouched, so equality/tail planning never compares live hosting objects.
+  private func ownedAttachments(in content: NSAttributedString) -> NSAttributedString {
+    let result = NSMutableAttributedString(attributedString: content)
+    content.enumerateAttribute(.attachment, in: NSRange(location: 0, length: content.length)) { value, range, _ in
+      guard let attachment = value as? MarkdownRichBlockAttachment else { return }
+      result.addAttribute(.attachment, value: attachment.owned(by: self), range: range)
+    }
+    return result
+  }
+
+  // swiftlint:disable:next no_any
+  override func copy(_ sender: Any?) {
+    // Copy the exact textual payload of selected rich blocks, not U+FFFC.
+    let range = NSIntersectionRange(selectedRange, NSRange(location: 0, length: textStorage.length))
+    guard range.length > 0 else { return }
+    var containsRichBlock = false
+    textStorage.enumerateAttribute(.attachment, in: range) { value, _, stop in
+      if value is MarkdownRichBlockAttachment { containsRichBlock = true; stop.pointee = true }
+    }
+    if containsRichBlock {
+      UIPasteboard.general.string = MarkdownTextSelection(attributedText: textStorage,
+        selectedRange: range, sourceBlockID: sourceBlockID).text
+    } else { super.copy(sender) }
+  }
 
   var textContextMenu: TextContextMenu?
   var markdownController: MarkdownController?
@@ -57,6 +208,10 @@ class ParagraphUIView: UITextView {
     // Fix for crash: "UIPreviewTarget requires that the container view is in a window". When the view is removed from the window (e.g. scrolled out in LazyVStack), we should clear the selection to prevent any pending menu or drag interactions from trying to reference the detached view.
     if newWindow == nil {
       selectedTextRange = nil
+      if wordAnimationStyle == .motionLab {
+        tearDownDisplayLink()
+        finishPendingAnimations(using: appliedContents)
+      }
     }
   }
 
@@ -64,6 +219,7 @@ class ParagraphUIView: UITextView {
     let result = super.resignFirstResponder()
     if result {
       selectedTextRange = nil
+      reportSelectionActivity(deferred: true)
     }
     return result
   }
@@ -76,6 +232,7 @@ class ParagraphUIView: UITextView {
   }
 
   override var intrinsicContentSize: CGSize {
+    if isScrollEnabled { return CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric) }
     if let cachedSize {
       return cachedSize.size
     }
@@ -110,7 +267,10 @@ class ParagraphUIView: UITextView {
     self.paragraphContents = newContents
     self.lineSpacing = lineSpacing
 
-    let oldAttributedString: NSAttributedString = attributedText
+    let oldAttributedString = appliedContents
+    let oldContentLength = oldAttributedString.length
+    let previousSelection = selectedRange
+    let wasSelecting = isFirstResponder && previousSelection.length > 0
     let finalString: NSMutableAttributedString
     if lineSpacing != nil {
       finalString = applyLineSpacing(to: newContents, lineSpacing: lineSpacing)
@@ -122,29 +282,62 @@ class ParagraphUIView: UITextView {
       return
     }
 
-    // Stop display link update before updating the attributed string
-    tearDownDisplayLink()
+    let edit = NativeTextEditPlan(old: oldAttributedString, new: finalString)
+    let pureAppend = edit.replacedRange.length == 0 && edit.replacedRange.location == oldContentLength
+    // In ML-231 mode, ongoing animations survive consecutive append-only
+    // deltas. A speculative Markdown rewrite settles the previous ranges.
+    if !(wordAnimationStyle == .motionLab && animatedByWord && pureAppend && !wasSelecting) {
+      tearDownDisplayLink()
+      finishPendingAnimations(using: oldAttributedString)
+    }
     invalidateCachedSize()
-    attributedText = finalString
+    isApplyingContents = true
+    textStorage.beginEditing()
+    textStorage.replaceCharacters(in: edit.replacedRange,
+      with: ownedAttachments(in: finalString.attributedSubstring(from: edit.replacementRange)))
+    textStorage.endEditing()
+    appliedContents = finalString
+    // Appending a stream must not dismiss or move an existing native selection.
+    // If a speculative rewrite changes that prefix, UIKit establishes a new selection.
+    if wasSelecting, edit.preserves(previousSelection) {
+      selectedRange = previousSelection
+    }
 
+    isApplyingContents = false
+    reportSelectionActivity(deferred: true)
     configureAccessibility(for: finalString)
 
     invalidateIntrinsicContentSize()
 
-    let newContentLength = attributedText.length - oldAttributedString.length
+    let newContentLength = finalString.length - oldContentLength
 
-    if animatedByWord,
-       newContentLength > 0 {
+    if animatedByWord, newContentLength > 0,
+       wordAnimationStyle != .motionLab || (pureAppend && !wasSelecting) {
       // Animate word by word
-      let newContentRange = NSRange(location: oldAttributedString.length, length: newContentLength)
-      let wordRanges = attributedText.splitIntoWords(withIn: newContentRange)
-      let wordCount = wordRanges.count
-      let delayBetweenWords: Double = ParagraphAnimationConstants.delayBetweenWordsRatio / Double(wordCount)
+      let newContentRange = NSRange(location: oldContentLength, length: newContentLength)
+      var wordRanges = attributedText.splitIntoWords(withIn: newContentRange)
+      let motionLab = wordAnimationStyle == .motionLab
+      if motionLab {
+        // Never delay whitespace or rich attachments. Bound a very large burst
+        // to the latest 24 words so the native renderer stays responsive.
+        wordRanges = wordRanges.filter { range in
+          let word = finalString.attributedSubstring(from: range)
+          guard !word.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+          var rich = false
+          word.enumerateAttribute(.attachment, in: NSRange(location: 0, length: word.length)) { value, _, _ in
+            if value != nil { rich = true }
+          }
+          return !rich
+        }
+        wordRanges = Array(wordRanges.suffix(max(0, 24 - activeAnimations.count)))
+      }
+      let wordCount = max(1, wordRanges.count)
+      let delayBetweenWords = motionLab ? 0.075 : ParagraphAnimationConstants.delayBetweenWordsRatio / Double(wordCount)
       let baseStartTime = CACurrentMediaTime()
       for (index, wordRange) in wordRanges.enumerated() {
         let animationData = FadeAnimationData(
           startTime: baseStartTime + Double(index) * delayBetweenWords,
-          duration: Self.animationDuration,
+          duration: motionLab ? 0.4 : Self.animationDuration,
           range: wordRange
         )
         activeAnimations.append(animationData)
@@ -152,12 +345,12 @@ class ParagraphUIView: UITextView {
 
       updateTextViewWithCurrentAnimations()
 
-      if fadeAnimationDisplayLink == nil {
+      if !activeAnimations.isEmpty && fadeAnimationDisplayLink == nil {
         setUpDisplayLink()
       }
     } else {
       // If no animation needed anymore, clean up all existings animations if any.
-      activeAnimations.removeAll()
+      finishPendingAnimations(using: appliedContents)
     }
   }
 
@@ -169,6 +362,25 @@ class ParagraphUIView: UITextView {
     return result
   }
 
+  private func finishPendingAnimations(using canonical: NSAttributedString) {
+    guard !activeAnimations.isEmpty else { return }
+    textStorage.beginEditing()
+    for animation in activeAnimations where NSMaxRange(animation.range) <= canonical.length {
+      canonical.enumerateAttribute(.foregroundColor, in: animation.range) { value, range, _ in
+        if let value {
+          self.textStorage.addAttribute(.foregroundColor, value: value, range: range)
+        } else {
+          self.textStorage.removeAttribute(.foregroundColor, range: range)
+        }
+      }
+    }
+    textStorage.endEditing()
+    activeAnimations.removeAll()
+    motionLabOverlays.values.forEach { $0.remove() }
+    motionLabOverlays.removeAll()
+    motionLabAttempted.removeAll()
+  }
+
   private func setupView() {
     // Only register if not already registered to prevent conflicts
     if NSTextAttachment.textAttachmentViewProviderClass(forFileType: UTType.data.identifier) == nil {
@@ -178,7 +390,8 @@ class ParagraphUIView: UITextView {
     isEditable = false
     isSelectable = true
     isScrollEnabled = false
-    textAlignment = .left
+    textAlignment = .natural
+    adjustsFontForContentSizeCategory = true
     backgroundColor = .clear
     if #available(iOS 18.0, *) {
       writingToolsBehavior = .none
@@ -192,7 +405,7 @@ class ParagraphUIView: UITextView {
     textContainerInset = .zero
     textContainer.lineFragmentPadding = 0
     textContainer.widthTracksTextView = true
-    textContainer.heightTracksTextView = true
+    textContainer.heightTracksTextView = false
     textContainer.maximumNumberOfLines = 0
     textContainer.lineBreakMode = .byWordWrapping
 
@@ -216,6 +429,7 @@ class ParagraphUIView: UITextView {
   private func generateAccessibilityContent(from attributedString: NSAttributedString) -> AccessibilityContent? {
     var labelComponents: [String] = []
     var actions: [UIAccessibilityCustomAction] = []
+    var hasRichContent = false
     let fullRange = NSRange(location: 0, length: attributedString.length)
 
     attributedString.enumerateAttributes(in: fullRange, options: []) { attrs, range, _ in
@@ -229,12 +443,18 @@ class ParagraphUIView: UITextView {
         let actionName = String.openCitation(citationLabel: citationData.accessibilityLabel)
         let action = makeAccessibilityAction(name: actionName, url: citationData.url)
         actions.append(action)
+      } else if let attachment = attrs[.attachment] as? MarkdownRichBlockAttachment {
+        hasRichContent = true
+        labelComponents.append(attachment.selectionText)
       } else {
         // Add the regular text for this range
         let substring = attributedString.attributedSubstring(from: range)
         let text = substring.string
         if !text.isEmpty {
           labelComponents.append(text)
+          if usesEnclosingDocumentSelection, let url = Self.linkURL(in: attrs) {
+            actions.append(makeAccessibilityAction(name: text, url: url))
+          }
         }
       }
     }
@@ -242,7 +462,7 @@ class ParagraphUIView: UITextView {
     let accessibilityLabel = labelComponents.isEmpty ? nil : labelComponents.joined()
 
     // Return nil if no attachments were found
-    guard !actions.isEmpty else { return nil }
+    guard !actions.isEmpty || hasRichContent else { return nil }
 
     return AccessibilityContent(label: accessibilityLabel, actions: actions)
   }
@@ -252,16 +472,30 @@ class ParagraphUIView: UITextView {
     // Generate the full accessibility content directly
     if let accessibilityContent = generateAccessibilityContent(from: attributedString) {
       // We have citations, use the generated content
+      accessibilityAttributedLabel = nil
       accessibilityLabel = accessibilityContent.label
       accessibilityCustomActions = accessibilityContent.actions
     } else {
       // No citations found, just use the plain text
-      accessibilityLabel = attributedString.string
+      accessibilityAttributedLabel = attributedString
       accessibilityCustomActions = nil
+    }
+    if onLongPressPreview != nil {
+      let action = UIAccessibilityCustomAction(name: NSLocalizedString("Message actions", comment: "Long-hold message preview and actions")) { [weak self] _ in
+        guard let self, self.window != nil, let preview = self.onLongPressPreview else { return false }
+        preview(self, CGPoint(x: self.bounds.midX, y: self.bounds.midY))
+        return true
+      }
+      accessibilityCustomActions = (accessibilityCustomActions ?? []) + [action]
     }
   }
 
   @objc private func updateFadeAnimation() {
+    if wordAnimationStyle == .motionLab && (window == nil || (isFirstResponder && selectedRange.length > 0)) {
+      tearDownDisplayLink()
+      finishPendingAnimations(using: appliedContents)
+      return
+    }
     let currentTime = CACurrentMediaTime()
     var completedAnimations: [UUID] = []
 
@@ -277,6 +511,10 @@ class ParagraphUIView: UITextView {
       }
     }
     activeAnimations.removeAll { completedAnimations.contains($0.id) }
+    for id in completedAnimations {
+      motionLabOverlays.removeValue(forKey: id)?.remove()
+      motionLabAttempted.remove(id)
+    }
 
     if activeAnimations.isEmpty {
       tearDownDisplayLink()
@@ -284,6 +522,10 @@ class ParagraphUIView: UITextView {
   }
 
   private func updateTextViewWithCurrentAnimations() {
+    if wordAnimationStyle == .motionLab {
+      updateMotionLabWords()
+      return
+    }
     let currentTime = CACurrentMediaTime()
 
     textStorage.beginEditing()
@@ -315,6 +557,76 @@ class ParagraphUIView: UITextView {
     }
   }
 
+  private func motionLabRect(for range: NSRange) -> CGRect? {
+    guard let start = position(from: beginningOfDocument, offset: range.location),
+          let end = position(from: start, offset: range.length),
+          let textRange = textRange(from: start, to: end) else { return nil }
+    let rects = selectionRects(for: textRange).map(\.rect).filter { $0.width > 0 && $0.height > 0 }
+    guard rects.count <= 1 else { return nil }
+    let rect = firstRect(for: textRange)
+    guard !rect.isNull, !rect.isInfinite, rect.width.isFinite, rect.height.isFinite,
+          rect.width > 0, rect.height > 0, rect.width <= bounds.width + 1 else { return nil }
+    return rect
+  }
+
+  private func updateMotionLabWords() {
+    let now = CACurrentMediaTime()
+    let defaultColor = UIColor(Color.Theme.Foreground.Primary.Primary750)
+    // Use canonical attributes, not already-faded colors. The overlay is
+    // purely visual; native text storage retains the original characters.
+    for animation in activeAnimations {
+      guard NSMaxRange(animation.range) <= appliedContents.length,
+            NSMaxRange(animation.range) <= textStorage.length else { continue }
+      let p = motionLabWordProgress((now - animation.startTime) / animation.duration)
+      var overlay = motionLabOverlays[animation.id]
+      var rect: CGRect?
+      if p < 1 && now >= animation.startTime && window != nil {
+        rect = motionLabRect(for: animation.range)
+        if overlay == nil, let rect, !motionLabAttempted.contains(animation.id) {
+          motionLabAttempted.insert(animation.id)
+          let word = NSMutableAttributedString(attributedString: appliedContents.attributedSubstring(from: animation.range))
+          word.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: word.length)) { value, range, _ in
+            if value == nil { word.addAttribute(.foregroundColor, value: defaultColor, range: range) }
+          }
+          var containsLink = false
+          word.enumerateAttribute(.link, in: NSRange(location: 0, length: word.length)) { value, _, _ in
+            if value != nil { containsLink = true }
+          }
+          let prefix = (appliedContents.string as NSString)
+          let startsAtWordBoundary = animation.range.location == 0 ||
+            prefix.substring(with: prefix.rangeOfComposedCharacterSequence(at: animation.range.location - 1))
+              .unicodeScalars.allSatisfy { CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.punctuationCharacters.contains($0) }
+          if !containsLink, startsAtWordBoundary, rect.intersects(bounds), let created = MotionLabWordLayer(
+            text: word, rect: rect, scale: window?.screen.scale ?? 2, host: layer) {
+            motionLabOverlays[animation.id] = created
+            overlay = created
+          }
+        }
+      }
+      if let overlay, let rect, p < 1 {
+        overlay.update(rect: rect, progress: p)
+      } else if overlay != nil {
+        motionLabOverlays.removeValue(forKey: animation.id)?.remove()
+        overlay = nil
+      }
+      let alpha = overlay == nil ? CGFloat(p) : 0
+      textStorage.beginEditing()
+      appliedContents.enumerateAttribute(.foregroundColor, in: animation.range) { value, range, _ in
+        if p >= 1 {
+          if let value {
+            self.textStorage.addAttribute(.foregroundColor, value: value, range: range)
+          } else {
+            self.textStorage.removeAttribute(.foregroundColor, range: range)
+          }
+        } else {
+          let color = (value as? UIColor) ?? defaultColor
+          self.textStorage.addAttribute(.foregroundColor, value: color.withAlphaComponent(color.cgColor.alpha * alpha), range: range)
+        }
+      }
+      textStorage.endEditing()
+    }
+  }
+
   private func setUpDisplayLink() {
     fadeAnimationDisplayLink = CADisplayLink(target: self, selector: #selector(updateFadeAnimation))
     fadeAnimationDisplayLink?.preferredFramesPerSecond = 60
@@ -341,6 +653,35 @@ class ParagraphUIView: UITextView {
 
 // MARK: - UITextViewDelegate
 extension ParagraphUIView: UITextViewDelegate {
+  fileprivate func reportSelectionActivity(deferred: Bool = false) {
+    guard !isApplyingContents else { return }
+    if deferred {
+      // UIViewRepresentable content/removal updates must not synchronously
+      // mutate the enclosing SwiftUI chat's state. Read the latest selection.
+      Task { @MainActor [weak self] in
+        guard let self else { return }
+        self.onSelectionActivity?(self.selectionActivityID, self.isFirstResponder && self.selectedRange.length > 0)
+        self.publishSelection()
+      }
+    } else {
+      onSelectionActivity?(selectionActivityID, isFirstResponder && selectedRange.length > 0)
+      publishSelection()
+    }
+  }
+
+  private func publishSelection() {
+    onSelectionChanged?(MarkdownTextSelection(attributedText: attributedText,
+      selectedRange: isFirstResponder ? selectedRange : NSRange(location: 0, length: 0), sourceBlockID: sourceBlockID))
+  }
+
+  func textViewDidChangeSelection(_ textView: UITextView) {
+    reportSelectionActivity(deferred: !(textView.isFirstResponder && textView.selectedRange.length > 0))
+  }
+
+  func textViewDidBeginEditing(_ textView: UITextView) { textViewDidChangeSelection(textView) }
+
+  func textViewDidEndEditing(_ textView: UITextView) { reportSelectionActivity(deferred: true) }
+
   func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
     self.onUrlTap(URL)
     return false
@@ -379,12 +720,54 @@ extension ParagraphUIView: UITextViewDelegate {
   }
 }
 
+/// Only a precise link/citation tap is consumed by an inner rich text leaf.
+/// All other touches remain available to the enclosing document and controls.
+private final class MarkdownEmbeddedLinkGestureDelegate: NSObject, UIGestureRecognizerDelegate {
+  weak var textView: ParagraphUIView?
+  init(textView: ParagraphUIView) { self.textView = textView }
+  func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard let textView else { return false }
+    return textView.embeddedLink(at: gestureRecognizer.location(in: textView)) != nil
+  }
+}
+
+/// Public gesture arbitration only. A selection already in progress (including
+/// a handle drag) can never become a message preview. A new stationary hold can
+/// coexist with UIKit's initial word selection; moving >10pt cancels the preview.
+private final class MarkdownPreviewGestureDelegate: NSObject, UIGestureRecognizerDelegate {
+  weak var textView: ParagraphUIView?
+  init(textView: ParagraphUIView) { self.textView = textView }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    guard let view = textView, view.onLongPressPreview != nil,
+          !(view.isFirstResponder && view.selectedRange.length > 0) else { return false }
+    var touched = touch.view
+    while let current = touched, current !== view {
+      if current is MarkdownRichBlockHostView || current is UIControl { return false }
+      touched = current.superview
+    }
+    let point = touch.location(in: view)
+    if let position = view.closestPosition(to: point) {
+      let index = view.offset(from: view.beginningOfDocument, to: position)
+      if index >= 0, index < view.attributedText.length,
+         view.attributedText.attribute(.link, at: index, effectiveRange: nil) != nil { return false }
+    }
+    return true
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+    true
+  }
+}
+
 fileprivate extension NSMutableAttributedString {
   func setLineSpacing(_ lineSpacing: CGFloat) {
-    let paragraphStyle = NSMutableParagraphStyle()
-    paragraphStyle.lineSpacing = lineSpacing
-    paragraphStyle.alignment = .left
-    addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: length))
+    enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: length)) { value, range, _ in
+      let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
+        ?? NSMutableParagraphStyle()
+      style.lineSpacing = lineSpacing
+      addAttribute(.paragraphStyle, value: style, range: range)
+    }
   }
 }
 #endif
