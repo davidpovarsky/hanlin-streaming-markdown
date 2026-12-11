@@ -149,6 +149,8 @@ final class LaTexPreProcessorImpl: LaTexPreProcessor {
         let start = lineStarts[range.lowerBound.line - 1] + range.lowerBound.column - 1
         let end = lineStarts[range.upperBound.line - 1] + range.upperBound.column - 1
         if start >= 0 && end >= start && end <= bytes.count {
+          // Decode the byte slice with replacement if a source boundary splits a UTF-8 scalar.
+          // swiftlint:disable:next optional_data_string_conversion
           protected.append((start..<end, String(decoding: bytes[start..<end], as: UTF8.self)))
         }
         return
@@ -164,6 +166,8 @@ final class LaTexPreProcessorImpl: LaTexPreProcessor {
       masked.replaceSubrange(range, with: marker.utf8)
       replacements.append((marker, original))
     }
+    // Keep replacement characters for invalid UTF-8 when decoding the masked buffer.
+    // swiftlint:disable:next optional_data_string_conversion
     let block = processBlockMath(input: String(decoding: masked, as: UTF8.self), rules: rules)
     var result = processInlineMath(input: block, rules: rules)
     for (marker, original) in replacements { result = result.replacingOccurrences(of: marker, with: original) }

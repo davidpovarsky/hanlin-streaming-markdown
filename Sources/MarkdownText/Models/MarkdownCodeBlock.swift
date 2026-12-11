@@ -25,7 +25,8 @@ public struct MarkdownCodeBlock: Hashable, Sendable, Identifiable {
 
 /// Returning nil preserves the library's existing code renderer. View-only
 /// customization does not replace parsing, document caching or source selection.
-public typealias MarkdownCodeBlockRenderer = @MainActor @Sendable (MarkdownCodeBlock) -> AnyView?
+/// The public callback erases the concrete view type chosen by each host.
+public typealias MarkdownCodeBlockRenderer = @MainActor @Sendable (MarkdownCodeBlock) -> AnyView? // swiftlint:disable:this no_anyview
 
 private struct MarkdownCodeBlockRendererKey: EnvironmentKey {
   static let defaultValue: MarkdownCodeBlockRenderer? = nil

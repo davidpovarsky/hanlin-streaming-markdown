@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Renders an explicitly supplied embedded document part. The identifier comes
 /// from MarkdownDocumentPart, never from model-authored Markdown syntax.
-public typealias MarkdownEmbeddedBlockRenderer = @MainActor @Sendable (String) -> AnyView?
+/// The public callback lets hosts return different view types for different parts.
+public typealias MarkdownEmbeddedBlockRenderer = @MainActor @Sendable (String) -> AnyView? // swiftlint:disable:this no_anyview
 
 extension EnvironmentValues {
   @Entry var markdownEmbeddedBlockRenderer: MarkdownEmbeddedBlockRenderer?
@@ -22,6 +23,8 @@ public extension View {
 /// copies (including overridden values) after the modifier's parent has retired.
 @MainActor
 struct MarkdownRendererModifier<Value>: ViewModifier {
+  // The environment key paths share the public renderers’ erased return type.
+  // swiftlint:disable:next no_anyview
   typealias Renderer = @MainActor @Sendable (Value) -> AnyView?
 
   @MainActor
