@@ -92,8 +92,11 @@ enum MarkdownSelectionDocument {
       }
       guard itemText.length > 0 else { continue }
       let marker: String
-      if let checkbox = item.checkbox { marker = checkbox == .checked ? "☑  " : "☐  " }
-      else { marker = ordered ? "\(index + 1).  " : "•  " }
+      if let checkbox = item.checkbox {
+        marker = checkbox == .checked ? "☑  " : "☐  "
+      } else {
+        marker = ordered ? "\(index + 1).  " : "•  "
+      }
       let prefix = NSAttributedString(string: marker, attributes: [
         .font: (ordered ? config.orderedListStyle : config.paragraphStyle).textFonts.normal,
         .foregroundColor: UIColor((ordered ? config.orderedListStyle : config.paragraphStyle).textColor)

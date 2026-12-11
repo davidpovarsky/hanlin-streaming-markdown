@@ -11,6 +11,7 @@ final class MarkdownRetainedCache<Key: Hashable, Value> {
     let value: Key
     init(_ value: Key) { self.value = value }
     override var hash: Int { value.hashValue }
+    // swiftlint:disable:next no_any
     override func isEqual(_ object: Any?) -> Bool {
       (object as? KeyBox)?.value == value
     }
@@ -74,5 +75,5 @@ enum MarkdownRenderRetention {
 }
 
 extension EnvironmentValues {
-  @Entry var markdownRenderRetentionID: String? = nil
+  @Entry var markdownRenderRetentionID: String?
 }

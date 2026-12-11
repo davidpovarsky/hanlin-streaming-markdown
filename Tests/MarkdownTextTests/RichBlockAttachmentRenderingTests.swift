@@ -143,7 +143,6 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertNotNil(view.textLayoutManager)
   }
 
-
   func testAsyncEmbeddedStateSurvivesProviderReplacementAndDocumentRelayout() async throws {
     continueAfterFailure = false
     let parser = MarkdownDocumentParser()
@@ -281,7 +280,6 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
 
     func updateUIView(_ view: UITextField, context: Context) {}
   }
-
 
   /// Raw EnvironmentValues copies retain their value history (diagnostic E).
   /// Exercise action retirement through the original public modifier entry while
@@ -592,7 +590,6 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     }
   }
 
-
   func testPublicRendererModifiersRetireRetainedNativeActionEnvironment() async throws {
     continueAfterFailure = false
     let parts: [MarkdownDocumentPart] = [
@@ -635,8 +632,7 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     let hosts = richHosts(in: view)
     XCTAssertEqual(hosts.count, 2, "Both original embedded and code renderers must mount")
     var attachments: [MarkdownRichBlockAttachment] = []
-    view.textStorage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: view.textStorage.length)) {
-      value, _, _ in
+    view.textStorage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: view.textStorage.length)) { value, _, _ in
       if let attachment = value as? MarkdownRichBlockAttachment { attachments.append(attachment) }
     }
     XCTAssertEqual(attachments.count, 2)
@@ -672,12 +668,12 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
   // Allocate owners synchronously at the real public modifier entry. The
   // native representables and UIActions themselves keep these owners weak.
   private func installPublicActionRenderers(in controller: UIHostingController<AnyView>,
-                                           contents: NSMutableAttributedString,
-                                           embeddedProbe: AttachmentActionProbe,
-                                           codeProbe: AttachmentActionProbe,
-                                           embeddedLog: AttachmentActionLog,
-                                           codeLog: AttachmentActionLog,
-                                           witness: (AttachmentActionOwner, AttachmentActionOwner) -> Void) {
+                                            contents: NSMutableAttributedString,
+                                            embeddedProbe: AttachmentActionProbe,
+                                            codeProbe: AttachmentActionProbe,
+                                            embeddedLog: AttachmentActionLog,
+                                            codeLog: AttachmentActionLog,
+                                            witness: (AttachmentActionOwner, AttachmentActionOwner) -> Void) {
     let embeddedOwner = AttachmentActionOwner(log: embeddedLog)
     let codeOwner = AttachmentActionOwner(log: codeLog)
     witness(embeddedOwner, codeOwner)
@@ -699,7 +695,6 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
   private func paragraphViews(in view: UIView) -> [ParagraphUIView] {
     (view as? ParagraphUIView).map { [$0] } ?? view.subviews.flatMap { paragraphViews(in: $0) }
   }
-
 
   func testPublicRendererModifierUpdatesStayLocalToMountedParent() async throws {
     continueAfterFailure = false

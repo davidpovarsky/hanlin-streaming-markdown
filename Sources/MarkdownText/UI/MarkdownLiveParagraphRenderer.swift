@@ -7,7 +7,7 @@ import Foundation
 public typealias MarkdownLiveParagraphRenderer = @MainActor @Sendable (NSAttributedString) -> AnyView?
 
 extension EnvironmentValues {
-  @Entry var markdownLiveParagraphRenderer: MarkdownLiveParagraphRenderer? = nil
+  @Entry var markdownLiveParagraphRenderer: MarkdownLiveParagraphRenderer?
 }
 
 public extension EnvironmentValues {

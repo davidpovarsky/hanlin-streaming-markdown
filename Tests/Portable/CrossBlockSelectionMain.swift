@@ -11,14 +11,22 @@ struct CrossBlockSelectionChecks {
     func expanded(_ source: String, _ range: NSRange, _ replacements: [MarkdownSelectionText.Replacement]) -> String {
       MarkdownSelectionText.expand(source, range: range, replacements: replacements)
     }
-    let cases: [(String, String, String)] = [
-      ("שלום 👋🏽", "עצה מעשית", ""),
-      ("Before", "After", "let value = 42"),
-      ("לפני", "بعد", "A\tB\n1\t2"),
-      ("e\u{301}", "👩🏽‍💻", "\\[x^2\\]"),
-      ("line\r\nnext", "tail", "quote\ncontinuation")
+    struct SelectionCase {
+      let before: String
+      let after: String
+      let payload: String
+    }
+    let cases = [
+      SelectionCase(before: "שלום 👋🏽", after: "עצה מעשית", payload: ""),
+      SelectionCase(before: "Before", after: "After", payload: "let value = 42"),
+      SelectionCase(before: "לפני", after: "بعد", payload: "A\tB\n1\t2"),
+      SelectionCase(before: "e\u{301}", after: "👩🏽‍💻", payload: "\\[x^2\\]"),
+      SelectionCase(before: "line\r\nnext", after: "tail", payload: "quote\ncontinuation")
     ]
-    for (before, after, payload) in cases {
+    for item in cases {
+      let before = item.before
+      let after = item.after
+      let payload = item.payload
       let native = before + "\n\u{FFFC}\n" + after
       let source = native as NSString
       let attachment = source.range(of: "\u{FFFC}")
@@ -56,6 +64,7 @@ struct CrossBlockSelectionChecks {
     if case .markdown = MarkdownDocumentPart(id: "prose", sourcePrefix: "", markdown: "```openui-lang\nuntrusted\n```").content {
       check(true, "Markdown syntax alone cannot construct trusted embedded document parts")
     } else { check(false, "untrusted Markdown fence became embedded part") }
-    print("PASS cross-block-selection-domain \(checks) checks; Foundation only, no UIKit runtime claim")
+    let result = "PASS cross-block-selection-domain \(checks) checks; Foundation only, no UIKit runtime claim\n"
+    FileHandle.standardOutput.write(Data(result.utf8))
   }
 }

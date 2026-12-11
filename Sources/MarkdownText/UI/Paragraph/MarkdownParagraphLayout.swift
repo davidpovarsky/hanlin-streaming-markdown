@@ -76,7 +76,7 @@ extension MarkdownParagraphLayout {
     pattern: #"[\p{Bidi_Class=R}\p{Bidi_Class=AL}\p{Bidi_Control}]"#)
 
   private static func embedLeftToRightQuotations(in contents: NSMutableAttributedString,
-                                               original: NSAttributedString, range: NSRange) {
+                                                 original: NSAttributedString, range: NSRange) {
     guard let balancedQuotations, let leftToRightCharacter, let protectedDirection else { return }
     let text = contents.string
     for quotation in balancedQuotations.matches(in: text, range: range) {

@@ -6,10 +6,10 @@ import UIKit
 
 extension EnvironmentValues {
   @Entry var markdownDocumentSelectionMode = false
-  @Entry var markdownSelectionDocument: NSAttributedString? = nil
-  @Entry var markdownSelectionChanged: (@MainActor (MarkdownTextSelection) -> Void)? = nil
-  @Entry var markdownSelectAllRequest: Binding<Bool>? = nil
-  @Entry var markdownLongPressPreview: (@MainActor (UIView, CGPoint) -> Void)? = nil
+  @Entry var markdownSelectionDocument: NSAttributedString?
+  @Entry var markdownSelectionChanged: (@MainActor (MarkdownTextSelection) -> Void)?
+  @Entry var markdownSelectAllRequest: Binding<Bool>?
+  @Entry var markdownLongPressPreview: (@MainActor (UIView, CGPoint) -> Void)?
 }
 
 public extension View {

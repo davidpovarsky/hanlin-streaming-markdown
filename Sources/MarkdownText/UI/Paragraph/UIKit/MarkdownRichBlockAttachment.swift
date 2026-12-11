@@ -36,6 +36,7 @@ final class MarkdownRichBlockAttachment: NSTextAttachment {
       textLayoutManager: textContainer?.textLayoutManager, location: location)
   }
 
+  // swiftlint:disable:next no_any
   override func isEqual(_ object: Any?) -> Bool {
     guard let other = object as? MarkdownRichBlockAttachment else { return false }
     // Attributed strings coalesce equal values. A mounted copy must never be
@@ -202,7 +203,7 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
 
 /// The only state shared with a non-main TextKit measurement callback. No UI,
 /// framework layout object, closure, or actor reference is accessed under this lock.
-fileprivate final class MarkdownRichBlockLayoutCache {
+private final class MarkdownRichBlockLayoutCache {
   final class Geometry {
     private let lock = NSLock()
     private var size = CGSize.zero

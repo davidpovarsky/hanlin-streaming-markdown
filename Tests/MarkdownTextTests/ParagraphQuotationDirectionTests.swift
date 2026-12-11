@@ -148,8 +148,11 @@ final class ParagraphQuotationDirectionTests: XCTestCase {
       let styled = MarkdownParagraphLayout.interface.applying(to: original, direction: .rightToLeft)
       XCTAssertEqual(Array(styled.string.utf16), Array(original.string.utf16))
       let direction = (styled.attribute(.writingDirection, at: location, effectiveRange: nil) as? [NSNumber])?.map(\.intValue)
-      if shouldEmbed { XCTAssertEqual(direction, [NSWritingDirection.leftToRight.rawValue | NSWritingDirectionFormatType.embedding.rawValue]) }
-      else { XCTAssertNil(direction, "Preserve incomplete, bilingual and explicitly directed quotations") }
+      if shouldEmbed {
+        XCTAssertEqual(direction, [NSWritingDirection.leftToRight.rawValue | NSWritingDirectionFormatType.embedding.rawValue])
+      } else {
+        XCTAssertNil(direction, "Preserve incomplete, bilingual and explicitly directed quotations")
+      }
       XCTAssertTrue(MarkdownParagraphLayout.natural.applying(to: original, direction: .rightToLeft).isEqual(to: original))
       XCTAssertNil(MarkdownParagraphLayout.interface.applying(to: original, direction: .leftToRight)
         .attribute(.writingDirection, at: location, effectiveRange: nil))

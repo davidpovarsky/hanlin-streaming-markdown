@@ -7,7 +7,7 @@ import SwiftUI
 public typealias MarkdownEmbeddedBlockRenderer = @MainActor @Sendable (String) -> AnyView?
 
 extension EnvironmentValues {
-  @Entry var markdownEmbeddedBlockRenderer: MarkdownEmbeddedBlockRenderer? = nil
+  @Entry var markdownEmbeddedBlockRenderer: MarkdownEmbeddedBlockRenderer?
   @Entry var markdownIsRichAttachment = false
 }
 

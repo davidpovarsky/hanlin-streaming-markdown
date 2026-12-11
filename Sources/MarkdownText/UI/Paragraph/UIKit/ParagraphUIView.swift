@@ -68,12 +68,13 @@ class ParagraphUIView: UITextView {
             firstRect(for: range).insetBy(dx: -2, dy: -2).contains(point) else { continue }
       let attributes = textStorage.attributes(at: character.location, effectiveRange: nil)
       if let citation = (attributes[.attachment] as? InlineCitationAttachment)?.citationData { return citation.url }
-      if let url = Self.linkURL(attributes[.link]) { return url }
+      if let url = Self.linkURL(in: attributes) { return url }
     }
     return nil
   }
 
-  private static func linkURL(_ value: Any?) -> URL? {
+  private static func linkURL(in attributes: [NSAttributedString.Key: Any]) -> URL? {
+    let value = attributes[.link]
     if let url = value as? URL { return url }
     if let string = value as? String { return URL(string: string) }
     return nil
@@ -164,6 +165,7 @@ class ParagraphUIView: UITextView {
     return result
   }
 
+  // swiftlint:disable:next no_any
   override func copy(_ sender: Any?) {
     // Copy the exact textual payload of selected rich blocks, not U+FFFC.
     let range = NSIntersectionRange(selectedRange, NSRange(location: 0, length: textStorage.length))
@@ -365,8 +367,11 @@ class ParagraphUIView: UITextView {
     textStorage.beginEditing()
     for animation in activeAnimations where NSMaxRange(animation.range) <= canonical.length {
       canonical.enumerateAttribute(.foregroundColor, in: animation.range) { value, range, _ in
-        if let value { self.textStorage.addAttribute(.foregroundColor, value: value, range: range) }
-        else { self.textStorage.removeAttribute(.foregroundColor, range: range) }
+        if let value {
+          self.textStorage.addAttribute(.foregroundColor, value: value, range: range)
+        } else {
+          self.textStorage.removeAttribute(.foregroundColor, range: range)
+        }
       }
     }
     textStorage.endEditing()
@@ -447,7 +452,7 @@ class ParagraphUIView: UITextView {
         let text = substring.string
         if !text.isEmpty {
           labelComponents.append(text)
-          if usesEnclosingDocumentSelection, let url = Self.linkURL(attrs[.link]) {
+          if usesEnclosingDocumentSelection, let url = Self.linkURL(in: attrs) {
             actions.append(makeAccessibilityAction(name: text, url: url))
           }
         }
@@ -598,8 +603,9 @@ class ParagraphUIView: UITextView {
           }
         }
       }
-      if let overlay, let rect, p < 1 { overlay.update(rect: rect, progress: p) }
-      else if overlay != nil {
+      if let overlay, let rect, p < 1 {
+        overlay.update(rect: rect, progress: p)
+      } else if overlay != nil {
         motionLabOverlays.removeValue(forKey: animation.id)?.remove()
         overlay = nil
       }
@@ -607,8 +613,11 @@ class ParagraphUIView: UITextView {
       textStorage.beginEditing()
       appliedContents.enumerateAttribute(.foregroundColor, in: animation.range) { value, range, _ in
         if p >= 1 {
-          if let value { self.textStorage.addAttribute(.foregroundColor, value: value, range: range) }
-          else { self.textStorage.removeAttribute(.foregroundColor, range: range) }
+          if let value {
+            self.textStorage.addAttribute(.foregroundColor, value: value, range: range)
+          } else {
+            self.textStorage.removeAttribute(.foregroundColor, range: range)
+          }
         } else {
           let color = (value as? UIColor) ?? defaultColor
           self.textStorage.addAttribute(.foregroundColor, value: color.withAlphaComponent(color.cgColor.alpha * alpha), range: range)
