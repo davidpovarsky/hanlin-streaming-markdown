@@ -69,27 +69,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run package tests with xcodebuild
+        env:
+          # xcodebuild strips TEST_RUNNER_ before passing SNAPSHOT_ARTIFACTS to the test process.
+          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/failed-snapshots-macOS
         run: |
           xcodebuild test \
             -scheme SwiftStreamingMarkdown \
             -destination "platform=macOS" \
             -skipMacroValidation
 
-      - name: Collect failed snapshots
-        if: failure()
-        run: |
-          mkdir -p /tmp/failed-snapshots
-          find /var/folders -path "*/T/*SnapshotTests*" -name "*.png" -exec cp {} /tmp/failed-snapshots/ \; 2>/dev/null || true
-          ls /tmp/failed-snapshots/ 2>/dev/null || echo "No snapshots found"
-
       - name: Upload failed snapshots
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: failed-snapshots-macOS
-          path: /tmp/failed-snapshots/
+          path: ${{ runner.temp }}/failed-snapshots-macOS
           retention-days: 3
-          if-no-files-found: ignore
+          if-no-files-found: warn
 
   sample-app-build:
     name: Sample App Build
