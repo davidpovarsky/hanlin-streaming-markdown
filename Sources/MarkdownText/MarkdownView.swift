@@ -27,6 +27,15 @@ public struct MarkdownView: View {
   public init(
     text: String,
     config: MarkdownRenderConfig = .default,
+    listener: MarkdownListener? = nil
+  ) {
+    self.init(text: text, config: config, listener: listener, documentParts: nil,
+      retentionID: nil, retainsCompletedDocument: true)
+  }
+
+  public init(
+    text: String,
+    config: MarkdownRenderConfig = .default,
     listener: MarkdownListener? = nil,
     documentParts: [MarkdownDocumentPart]? = nil,
     retentionID: String? = nil,
@@ -70,6 +79,7 @@ final class MarkdownViewController: ObservableObject {
 
   @Published var renderable: RenderableDocument?
 
+  private let config: MarkdownRenderConfig
   private let parser = MarkdownParserImpl()
   private let documentParser = MarkdownDocumentParser()
 
@@ -78,6 +88,7 @@ final class MarkdownViewController: ObservableObject {
 
   init(config: MarkdownRenderConfig = .default, listener: MarkdownListener? = nil,
        initialKey: MarkdownParseKey? = nil, retainsCompletedDocument: Bool = false) {
+    self.config = config
     self.listener = listener
     if retainsCompletedDocument, let key = initialKey, key.retentionID != nil,
        let cached = MarkdownRenderRetention.documents.value(for: key) {
@@ -113,7 +124,14 @@ final class MarkdownViewController: ObservableObject {
     if renderable != result { renderable = result }
   }
 
-  // Keep the original internal entry point for existing callers/tests.
+  func parse(text: String) async {
+    let renderable = await parser.parse(text: text, config: config)
+    await MainActor.run {
+      self.renderable = renderable
+    }
+  }
+
+  // Parse an explicitly configured document without enabling retention.
   @MainActor func parse(text: String, config: MarkdownRenderConfig, documentParts: [MarkdownDocumentPart]? = nil) async {
     await parse(key: .init(text: text, config: config, documentParts: documentParts, retentionID: nil), retain: false)
   }

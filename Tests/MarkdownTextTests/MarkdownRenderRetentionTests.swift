@@ -5,6 +5,15 @@ import XCTest
 @testable import SwiftStreamingMarkdown
 
 final class MarkdownRenderRetentionTests: XCTestCase {
+  @MainActor func testOriginalInitializerAndParserEntryPointsRemainAvailable() async {
+    let makeView: (String, MarkdownRenderConfig, MarkdownListener?) -> MarkdownView = MarkdownView.init
+    _ = makeView("# Original", .default, nil)
+
+    let controller = MarkdownViewController(config: .default, listener: nil)
+    await controller.parse(text: "# Original")
+    XCTAssertNotNil(controller.renderable)
+  }
+
   @MainActor func testCompletedDocumentWarmControllerRestoresImmediatelyAndRevisionIsIsolated() async throws {
     let id = UUID().uuidString
     let first = MarkdownParseKey(text: "# Stable\n\nA completed response.", config: .default,
