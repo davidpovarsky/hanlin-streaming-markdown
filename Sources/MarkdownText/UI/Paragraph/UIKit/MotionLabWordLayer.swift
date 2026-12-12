@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Hanlin contributors. Licensed under the MIT License.
+// Includes work by Tommy Purcell. See ML231-LICENSE.txt for the original MIT notice.
+
 #if canImport(UIKit)
 import UIKit
 import CoreImage

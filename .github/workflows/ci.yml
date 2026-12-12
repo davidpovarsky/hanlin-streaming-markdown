@@ -27,7 +27,13 @@ jobs:
           swiftlint version
 
       - name: Run SwiftLint
-        run: swiftlint --strict
+        run: |
+          args=(--strict --config .swiftlint.hanlin.yml)
+          # Apply the baseline only to the byte-identical Microsoft source.
+          if [ "$(git hash-object --no-filters Sources/MarkdownText/UI/Images/PinchZoomView.swift)" = 01c232e115a556267a611654f884bd941134c50e ]; then
+            args+=(--baseline .swiftlint.hanlin-upstream-baseline.json)
+          fi
+          swiftlint "${args[@]}"
 
   spm-unit-tests:
     name: SPM Unit Tests

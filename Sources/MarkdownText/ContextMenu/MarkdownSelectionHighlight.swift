@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Hanlin contributors. Licensed under the MIT License.
+
 import SwiftUI
 #if canImport(UIKit)
 import UIKit

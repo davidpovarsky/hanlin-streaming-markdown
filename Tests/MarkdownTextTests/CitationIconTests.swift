@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Hanlin contributors. Licensed under the MIT License.
+
 @testable import SwiftStreamingMarkdown
 import SwiftUI
 import XCTest

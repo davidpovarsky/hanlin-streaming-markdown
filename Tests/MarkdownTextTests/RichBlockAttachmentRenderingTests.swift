@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Hanlin contributors. Licensed under the MIT License.
+
 #if canImport(UIKit)
 import XCTest
 import SwiftUI
