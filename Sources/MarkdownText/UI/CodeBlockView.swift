@@ -20,6 +20,7 @@ struct CodeBlockView: View {
 
   @State var copied: Bool = false
   @State var attributedString: AttributedString?
+  @StateObject private var taskManager: HighlightTaskManager = HighlightTaskManager()
   @State private var renderedKey: MarkdownHighlightKey?
   @State private var fallbackScope = UUID().uuidString
 
@@ -49,7 +50,7 @@ struct CodeBlockView: View {
       return
     }
     let colors = key.theme.highlightColors(for: key.dark ? .dark : .light)
-    guard let value = await HighlightTaskManager.highlight(code: key.code, colors: colors),
+    guard let value = await taskManager.highlight(code: key.code, colors: colors),
           !Task.isCancelled, highlightKey == key else { return }
     if key.code.utf8.count <= 512 * 1024 {
       MarkdownRenderRetention.highlights.store(value, for: key, cost: key.code.utf8.count * 12 + 512)

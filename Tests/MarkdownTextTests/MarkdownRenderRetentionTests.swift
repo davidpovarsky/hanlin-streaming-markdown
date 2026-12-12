@@ -49,4 +49,24 @@ final class MarkdownRenderRetentionTests: XCTestCase {
     XCTAssertEqual(String(result.characters), source)
     XCTAssertEqual(String(HighlightTaskManager.layoutPreservingHighlight(AttributedString("unexpected"), source: source).characters), source)
   }
+
+  func testPendingHighlightsCoalesceAndReturnToTheMatchingRequest() async {
+    let superseded = expectation(description: "The superseded request finishes without a result")
+    let newest = expectation(description: "The newest request receives its own code")
+
+    func submitBoth(to manager: isolated HighlightTaskManager) {
+      let colors = MarkdownRenderConfig.default.codeBlockConfig.theme.highlightColors(for: .light)
+      manager.enqueueCode("let old = 1", colors: colors) { result in
+        XCTAssertNil(result)
+        superseded.fulfill()
+      }
+      manager.enqueueCode("let newest = 2", colors: colors) { result in
+        XCTAssertEqual(result.map { String($0.characters) }, "let newest = 2")
+        newest.fulfill()
+      }
+    }
+
+    await submitBoth(to: HighlightTaskManager())
+    await fulfillment(of: [superseded, newest], timeout: 15)
+  }
 }

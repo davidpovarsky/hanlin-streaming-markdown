@@ -18,9 +18,13 @@ actor HighlightTaskManager: ObservableObject {
   /// JavaScriptCore OOM crashes (COPILOT-IOS-3F9C, 3F7Z, 3FSQ).
   private static let sharedHighlight = Highlight()
 
-  static func highlight(code: String, colors: HighlightColors) async -> AttributedString? {
-    guard let value = try? await sharedHighlight.attributedText(code, colors: colors) else { return nil }
-    return layoutPreservingHighlight(value, source: code)
+  func highlight(code: String, colors: HighlightColors) async -> AttributedString? {
+    guard !Task.isCancelled else { return nil }
+    let value: AttributedString? = await withCheckedContinuation { continuation in
+      enqueueCode(code, colors: colors) { continuation.resume(returning: $0) }
+    }
+    guard let value, !Task.isCancelled else { return nil }
+    return Self.layoutPreservingHighlight(value, source: code)
   }
 
   /// HighlightSwift may trim whitespace and HTML import may supply layout
@@ -48,31 +52,35 @@ actor HighlightTaskManager: ObservableObject {
 
   private var latestCode: String?
   private var latestColors: HighlightColors?
+  private var latestCompletion: (@Sendable (AttributedString?) -> Void)?
   private var isProcessing = false
 
-  func enqueueCode(_ code: String, colors: HighlightColors, completion: @escaping (AttributedString) -> Void) {
+  func enqueueCode(_ code: String, colors: HighlightColors, completion: @escaping @Sendable (AttributedString?) -> Void) {
+    // A superseded request must release its waiter without publishing a result for that key.
+    latestCompletion?(nil)
     latestCode = code
     latestColors = colors
+    latestCompletion = completion
 
     if !isProcessing {
       Task {
-        await processQueue(completion: completion)
+        await processQueue()
       }
     }
   }
 
-  private func processQueue(completion: @escaping (AttributedString) -> Void) async {
+  private func processQueue() async {
     guard !isProcessing else { return }
 
     isProcessing = true
 
-    while let codeToProcess = latestCode, let colors = latestColors {
+    while let codeToProcess = latestCode, let colors = latestColors, let completion = latestCompletion {
       latestCode = nil
+      latestCompletion = nil
 
-      if let result = try? await Self.sharedHighlight.attributedText(codeToProcess, colors: colors) {
-        await MainActor.run {
-          completion(result)
-        }
+      let result = try? await Self.sharedHighlight.attributedText(codeToProcess, colors: colors)
+      await MainActor.run {
+        completion(result)
       }
     }
 
