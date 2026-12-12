@@ -83,13 +83,31 @@ final class ParagraphLayoutDirectionTests: XCTestCase {
     list.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: list.length))
     let view = ParagraphUIView()
     view.setParagraphContents(MarkdownParagraphLayout.interface.applying(to: list, direction: .rightToLeft),
-                              lineSpacing: 9, animatedByWord: false)
+                              lineSpacing: 9, animatedByWord: false, usesCustomLayout: true)
     let applied = try XCTUnwrap(view.attributedText.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)
     XCTAssertEqual(applied.alignment, .right)
     XCTAssertEqual(applied.baseWritingDirection, .rightToLeft)
     XCTAssertEqual(applied.headIndent, 24)
     XCTAssertEqual(applied.firstLineHeadIndent, 8)
     XCTAssertEqual(applied.lineSpacing, 9)
+  }
+
+  func testStandardParagraphRestoresUpstreamLayoutAfterCustomUse() throws {
+    let sourceStyle = NSMutableParagraphStyle()
+    sourceStyle.alignment = .right
+    sourceStyle.headIndent = 24
+    let contents = NSMutableAttributedString(string: "A paragraph", attributes: [.paragraphStyle: sourceStyle])
+    let view = ParagraphUIView()
+
+    for usesCustomLayout in [false, true, false] {
+      view.setParagraphContents(contents, lineSpacing: 9, animatedByWord: false, usesCustomLayout: usesCustomLayout)
+      let applied = try XCTUnwrap(view.attributedText.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)
+      XCTAssertEqual(applied.alignment, usesCustomLayout ? .right : .left)
+      XCTAssertEqual(applied.headIndent, usesCustomLayout ? 24 : 0)
+      XCTAssertEqual(applied.lineSpacing, 9)
+      XCTAssertEqual(view.textContainer.heightTracksTextView, !usesCustomLayout)
+      XCTAssertEqual(view.adjustsFontForContentSizeCategory, usesCustomLayout)
+    }
   }
 
   func testMountedParagraphReactsToInterfaceDirectionWithoutReplacingSelectionSurface() async throws {

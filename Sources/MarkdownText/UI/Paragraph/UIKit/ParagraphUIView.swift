@@ -112,6 +112,7 @@ class ParagraphUIView: UITextView {
 
   private(set) var paragraphContents: NSMutableAttributedString = NSMutableAttributedString()
   private var appliedContents: NSAttributedString = NSAttributedString(string: "")
+  private var usesCustomLayout = false
   private(set) var lineSpacing: CGFloat?
   private var activeAnimations: [FadeAnimationData] = []
   private var wordAnimationStyle: MarkdownWordAnimationStyle = .standard
@@ -152,6 +153,17 @@ class ParagraphUIView: UITextView {
     invalidateCachedSize()
     invalidateIntrinsicContentSize()
     setNeedsLayout()
+  }
+
+  static func containsRichAttachments(in contents: NSAttributedString) -> Bool {
+    var containsRichAttachment = false
+    contents.enumerateAttribute(.attachment, in: NSRange(location: 0, length: contents.length)) { value, _, stop in
+      if value is MarkdownRichBlockAttachment {
+        containsRichAttachment = true
+        stop.pointee = true
+      }
+    }
+    return containsRichAttachment
   }
 
   /// Materialize owners only for the changed tail. Canonical attributes remain
@@ -256,21 +268,33 @@ class ParagraphUIView: UITextView {
     invalidateIntrinsicContentSize()
   }
 
-  func setParagraphContents(_ newContents: NSMutableAttributedString, lineSpacing: CGFloat? = nil, animatedByWord: Bool) {
+  func setParagraphContents(
+    _ newContents: NSMutableAttributedString, lineSpacing: CGFloat? = nil, animatedByWord: Bool,
+    usesCustomLayout requestedLayout: Bool = false
+  ) {
     // Keep the cached interface style up to date for citation preview rendering.
     // This runs on the main thread so it's safe to read traitCollection here.
     AppAppearance.update(style: traitCollection.userInterfaceStyle)
 
-    guard paragraphContents != newContents || self.lineSpacing != lineSpacing else {
+    let customLayout = requestedLayout || wordAnimationStyle == .motionLab || Self.containsRichAttachments(in: newContents)
+    let layoutChanged = usesCustomLayout != customLayout
+    guard paragraphContents != newContents || self.lineSpacing != lineSpacing || layoutChanged else {
       return
     }
     self.paragraphContents = newContents
     self.lineSpacing = lineSpacing
 
-    let oldAttributedString = appliedContents
-    let oldContentLength = oldAttributedString.length
     let previousSelection = selectedRange
     let wasSelecting = isFirstResponder && previousSelection.length > 0
+    let usesIncrementalEdit = customLayout || wasSelecting
+    let oldAttributedString: NSAttributedString = usesIncrementalEdit ? appliedContents : attributedText
+    let oldContentLength = oldAttributedString.length
+    if layoutChanged {
+      usesCustomLayout = customLayout
+      textAlignment = customLayout ? .natural : .left
+      adjustsFontForContentSizeCategory = customLayout
+      textContainer.heightTracksTextView = !customLayout
+    }
     let finalString: NSMutableAttributedString
     if lineSpacing != nil {
       finalString = applyLineSpacing(to: newContents, lineSpacing: lineSpacing)
@@ -278,32 +302,45 @@ class ParagraphUIView: UITextView {
       finalString = newContents
     }
 
-    guard finalString != oldAttributedString else {
+    guard finalString != oldAttributedString || layoutChanged else {
       return
     }
 
-    let edit = NativeTextEditPlan(old: oldAttributedString, new: finalString)
-    let pureAppend = edit.replacedRange.length == 0 && edit.replacedRange.location == oldContentLength
-    // In ML-231 mode, ongoing animations survive consecutive append-only
-    // deltas. A speculative Markdown rewrite settles the previous ranges.
-    if !(wordAnimationStyle == .motionLab && animatedByWord && pureAppend && !wasSelecting) {
+    let pureAppend: Bool
+    if usesIncrementalEdit {
+      let edit = NativeTextEditPlan(old: oldAttributedString, new: finalString)
+      pureAppend = edit.replacedRange.length == 0 && edit.replacedRange.location == oldContentLength
+      // In ML-231 mode, ongoing animations survive consecutive append-only
+      // deltas. A speculative Markdown rewrite settles the previous ranges.
+      if !(wordAnimationStyle == .motionLab && animatedByWord && pureAppend && !wasSelecting) {
+        tearDownDisplayLink()
+        finishPendingAnimations(using: oldAttributedString)
+      }
+      invalidateCachedSize()
+      isApplyingContents = true
+      textStorage.beginEditing()
+      if layoutChanged {
+        // Setting UITextView alignment may also restyle its existing text storage.
+        textStorage.setAttributedString(ownedAttachments(in: finalString))
+      } else {
+        textStorage.replaceCharacters(in: edit.replacedRange,
+          with: ownedAttachments(in: finalString.attributedSubstring(from: edit.replacementRange)))
+      }
+      textStorage.endEditing()
+      // Appending a stream must not dismiss or move an existing native selection.
+      // If a speculative rewrite changes that prefix, UIKit establishes a new selection.
+      if wasSelecting, edit.preserves(previousSelection) {
+        selectedRange = previousSelection
+      }
+      isApplyingContents = false
+    } else {
+      pureAppend = false
+      // Stop display link update before updating the attributed string
       tearDownDisplayLink()
-      finishPendingAnimations(using: oldAttributedString)
+      invalidateCachedSize()
+      attributedText = finalString
     }
-    invalidateCachedSize()
-    isApplyingContents = true
-    textStorage.beginEditing()
-    textStorage.replaceCharacters(in: edit.replacedRange,
-      with: ownedAttachments(in: finalString.attributedSubstring(from: edit.replacementRange)))
-    textStorage.endEditing()
     appliedContents = finalString
-    // Appending a stream must not dismiss or move an existing native selection.
-    // If a speculative rewrite changes that prefix, UIKit establishes a new selection.
-    if wasSelecting, edit.preserves(previousSelection) {
-      selectedRange = previousSelection
-    }
-
-    isApplyingContents = false
     reportSelectionActivity(deferred: true)
     configureAccessibility(for: finalString)
 
@@ -345,19 +382,23 @@ class ParagraphUIView: UITextView {
 
       updateTextViewWithCurrentAnimations()
 
-      if !activeAnimations.isEmpty && fadeAnimationDisplayLink == nil {
+      if fadeAnimationDisplayLink == nil && (!usesIncrementalEdit || !activeAnimations.isEmpty) {
         setUpDisplayLink()
       }
     } else {
       // If no animation needed anymore, clean up all existings animations if any.
-      finishPendingAnimations(using: appliedContents)
+      if usesIncrementalEdit {
+        finishPendingAnimations(using: appliedContents)
+      } else {
+        activeAnimations.removeAll()
+      }
     }
   }
 
   private func applyLineSpacing(to attributedString: NSMutableAttributedString, lineSpacing: CGFloat?) -> NSMutableAttributedString {
     let result = NSMutableAttributedString(attributedString: attributedString)
     if let lineSpacing {
-      result.setLineSpacing(lineSpacing)
+      result.setLineSpacing(lineSpacing, preservingParagraphStyles: usesCustomLayout)
     }
     return result
   }
@@ -390,8 +431,7 @@ class ParagraphUIView: UITextView {
     isEditable = false
     isSelectable = true
     isScrollEnabled = false
-    textAlignment = .natural
-    adjustsFontForContentSizeCategory = true
+    textAlignment = .left
     backgroundColor = .clear
     if #available(iOS 18.0, *) {
       writingToolsBehavior = .none
@@ -405,7 +445,7 @@ class ParagraphUIView: UITextView {
     textContainerInset = .zero
     textContainer.lineFragmentPadding = 0
     textContainer.widthTracksTextView = true
-    textContainer.heightTracksTextView = false
+    textContainer.heightTracksTextView = true
     textContainer.maximumNumberOfLines = 0
     textContainer.lineBreakMode = .byWordWrapping
 
@@ -761,7 +801,14 @@ private final class MarkdownPreviewGestureDelegate: NSObject, UIGestureRecognize
 }
 
 fileprivate extension NSMutableAttributedString {
-  func setLineSpacing(_ lineSpacing: CGFloat) {
+  func setLineSpacing(_ lineSpacing: CGFloat, preservingParagraphStyles: Bool) {
+    guard preservingParagraphStyles else {
+      let paragraphStyle = NSMutableParagraphStyle()
+      paragraphStyle.lineSpacing = lineSpacing
+      paragraphStyle.alignment = .left
+      addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: length))
+      return
+    }
     enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: length)) { value, range, _ in
       let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
         ?? NSMutableParagraphStyle()

@@ -19,6 +19,7 @@ struct ParagraphView: UIViewRepresentable {
   @Environment(\.locale) private var locale
   @Environment(\.layoutDirection) private var layoutDirection
   @Environment(\.markdownParagraphLayout) private var paragraphLayout
+  @Environment(\.markdownIsRichAttachment) private var isRichAttachment
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   @Environment(\.markdownSelectionBlockID) var sourceBlockID
@@ -36,6 +37,11 @@ struct ParagraphView: UIViewRepresentable {
     return result
   }
 
+  private var usesCustomLayout: Bool {
+    paragraphLayout == .interface || isRichAttachment || scrolls
+      || config.textSelectionConfig.continuousSelection || highlight != nil
+  }
+
   var contents: NSMutableAttributedString
   var lineSpacing: CGFloat?
   var scrolls = false
@@ -50,7 +56,8 @@ struct ParagraphView: UIViewRepresentable {
     view.onUrlTap = openUrlFunction
     configureAttachmentEnvironment(view, context: context)
     view.configureWordAnimation(style: wordAnimationStyle, enabled: config.shouldAnimateText)
-    view.setParagraphContents(displayedContents, lineSpacing: lineSpacing, animatedByWord: false)
+    view.setParagraphContents(displayedContents, lineSpacing: lineSpacing, animatedByWord: false,
+                              usesCustomLayout: usesCustomLayout)
     view.setTextContextMenu(config.resolvedTextContextMenu)
     view.setMarkdownController(markdownController)
     view.sourceBlockID = sourceBlockID
@@ -75,7 +82,8 @@ struct ParagraphView: UIViewRepresentable {
     let displayed = displayedContents
     let shouldAnimate = view.window != nil && config.shouldAnimateText // only animate when visible
     view.configureWordAnimation(style: wordAnimationStyle, enabled: shouldAnimate)
-    view.setParagraphContents(displayed, lineSpacing: lineSpacing, animatedByWord: shouldAnimate)
+    view.setParagraphContents(displayed, lineSpacing: lineSpacing, animatedByWord: shouldAnimate,
+                              usesCustomLayout: usesCustomLayout)
     view.setTextContextMenu(config.resolvedTextContextMenu)
     view.setMarkdownController(markdownController)
     view.sourceBlockID = sourceBlockID
@@ -116,11 +124,8 @@ struct ParagraphView: UIViewRepresentable {
     let cacheKey = (width * 10).rounded() / 10 // Round to 1 decimal place
 
     // Check if we have a cached size for this width
-    var hasRichAttachments = false
-    contents.enumerateAttribute(.attachment, in: NSRange(location: 0, length: contents.length)) { value, _, stop in
-      if value is MarkdownRichBlockAttachment { hasRichAttachments = true; stop.pointee = true }
-    }
-    if !hasRichAttachments, let cachedSize = context.coordinator.sizeCache[cacheKey] {
+    if !ParagraphUIView.containsRichAttachments(in: contents),
+       let cachedSize = context.coordinator.sizeCache[cacheKey] {
       return cachedSize
     }
 
@@ -158,7 +163,7 @@ struct ParagraphView: UIViewRepresentable {
 
   private func configureSelection(_ view: ParagraphUIView, coordinator: Coordinator) {
     view.isScrollEnabled = scrolls
-    view.usesEnclosingDocumentSelection = view.attachmentEnvironment?.markdownIsRichAttachment ?? false
+    view.usesEnclosingDocumentSelection = isRichAttachment
     view.textContainerInset = scrolls ? UIEdgeInsets(top: 20, left: 20, bottom: 20, right: 20) : .zero
     view.onSelectionChanged = selectionChanged
     view.onLongPressPreview = scrolls ? nil : longPressPreview
