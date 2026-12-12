@@ -18,6 +18,7 @@ struct BlockImageView: View {
 
   @Environment(\.markdownController) private var controller
   @Environment(\.markdownConfig) private var config
+  @Environment(\.markdownRenderRetentionID) private var retentionID
 
   @State private var isViewerPresented = false
 
@@ -61,18 +62,26 @@ struct BlockImageView: View {
 
   @ViewBuilder
   private func remoteImage(url: URL) -> some View {
-    AsyncImage(url: url) { phase in
-      switch phase {
-      case .success(let image):
-        image
-          .resizable()
-          .scaledToFit()
-      case .failure:
-        BlockImageFailureView()
-      case .empty:
-        BlockImageLoadingView()
-      @unknown default:
-        BlockImageFailureView()
+    let key = retentionID.map { MarkdownImageRetentionKey(scope: $0, url: url) }
+    if let key, let image = MarkdownRenderRetention.images.value(for: key) {
+      image.resizable().scaledToFit()
+    } else {
+      AsyncImage(url: url) { phase in
+        switch phase {
+        case .success(let image):
+          image.resizable().scaledToFit()
+            .onAppear {
+              // Preserve the original AsyncImage transport and resolved source
+              // policy. No network work is started on a warm scroll return.
+              if let key { MarkdownRenderRetention.images.store(image, for: key, cost: 2 * 1024 * 1024) }
+            }
+        case .failure:
+          BlockImageFailureView()
+        case .empty:
+          BlockImageLoadingView()
+        @unknown default:
+          BlockImageFailureView()
+        }
       }
     }
   }

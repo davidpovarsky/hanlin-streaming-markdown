@@ -28,6 +28,10 @@ struct BlockView: View {
 struct SingleBlockView: View {
 
   @Environment(\.markdownConfig) var config: MarkdownRenderConfig
+  @Environment(\.markdownCodeBlockRenderer) var codeBlockRenderer: MarkdownCodeBlockRenderer?
+  @Environment(\.markdownCodeBlockFenceClosure) var fenceClosure: [String: Bool]
+  @Environment(\.markdownEmbeddedBlockRenderer) var embeddedRenderer
+  @Environment(\.markdownLiveParagraphRenderer) private var liveParagraphRenderer
 
   let renderable: MarkdownRenderable
 
@@ -42,10 +46,14 @@ struct SingleBlockView: View {
         ParagraphView(contents: contents)
           .transition(.opacity)
           .accessibilityAddTraits(.isHeader)
-      case .paragraph(_, let contents):
-        ParagraphView(contents: contents, lineSpacing: 5)
-          .fixedSize(horizontal: false, vertical: true)
-          .transition(.opacity)
+      case .paragraph(let id, let contents):
+        if let live = liveParagraphRenderer?(NSAttributedString(attributedString: contents)) {
+          live.fixedSize(horizontal: false, vertical: true).transition(.identity)
+        } else {
+          ParagraphView(contents: contents, lineSpacing: id.hasPrefix("hanlin-continuous:") ? nil : 5)
+            .fixedSize(horizontal: false, vertical: true)
+            .transition(.opacity)
+        }
       case .latex(_, let latexString):
         ScrollView(.horizontal) {
           HStack(spacing: 0) {
@@ -57,9 +65,12 @@ struct SingleBlockView: View {
         OrderedListView(items: items)
       case .unorderedList(_, let items, let nestedLevel):
         UnorderedListView(items: items, nestedLevel: nestedLevel)
-      case .codeBlock(_, let language, let code):
-        CodeBlockView(language: language ?? "",
-                      code: code)
+      case .codeBlock(let id, let language, let code):
+        if let custom = codeBlockRenderer?(MarkdownCodeBlock(id: id, language: language, code: code, isFenceClosed: fenceClosure[id])) {
+          custom
+        } else {
+          CodeBlockView(language: language ?? "", code: code)
+        }
       case .thematicBreak:
         ThematicBreakView()
       case .table(_, let headers, let rows, let rawMarkdown):
@@ -71,7 +82,10 @@ struct SingleBlockView: View {
       case .image(let id, let data):
         BlockImageView(data: data)
           .id(id)
+      case .embedded(let id, _):
+        if let content = embeddedRenderer?(id) { content }
       }
     }
+    .environment(\.markdownSelectionBlockID, renderable.id)
   }
 }

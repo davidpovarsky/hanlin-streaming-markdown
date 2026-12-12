@@ -3,13 +3,19 @@
 //  Licensed under the MIT License. See LICENSE in the project root for license information.
 //
 
-#if canImport(AppKit)
+#if canImport(AppKit) && !canImport(UIKit)
 import SwiftUI
 
 struct ParagraphView: NSViewRepresentable {
   @Environment(\.openURL) var openURL
   @Environment(\.markdownConfig) var config: MarkdownRenderConfig
   @Environment(\.markdownController) var markdownController: MarkdownController?
+  @Environment(\.layoutDirection) private var layoutDirection
+  @Environment(\.markdownParagraphLayout) private var paragraphLayout
+
+  private var displayedContents: NSMutableAttributedString {
+    paragraphLayout.applying(to: contents, direction: layoutDirection)
+  }
 
   var contents: NSMutableAttributedString
   var lineSpacing: CGFloat?
@@ -26,7 +32,7 @@ struct ParagraphView: NSViewRepresentable {
     // paragraph gets its own view instead.
     let view = ParagraphNSView()
     view.onUrlTap = openUrlFunction
-    view.setParagraphContents(contents, lineSpacing: lineSpacing, animatedByWord: false)
+    view.setParagraphContents(displayedContents, lineSpacing: lineSpacing, animatedByWord: false)
     view.setTextContextMenu(config.resolvedTextContextMenu)
     view.setMarkdownController(markdownController)
 
@@ -42,9 +48,10 @@ struct ParagraphView: NSViewRepresentable {
   }
 
   func updateNSView(_ view: ParagraphNSView, context: Context) {
-    if view.paragraphContents != contents || view.lineSpacing != lineSpacing {
+    let displayed = displayedContents
+    if view.paragraphContents != displayed || view.lineSpacing != lineSpacing {
       let shouldAnimate = view.window != nil && config.shouldAnimateText
-      view.setParagraphContents(contents, lineSpacing: lineSpacing, animatedByWord: shouldAnimate)
+      view.setParagraphContents(displayed, lineSpacing: lineSpacing, animatedByWord: shouldAnimate)
     }
     view.setTextContextMenu(config.resolvedTextContextMenu)
     view.setMarkdownController(markdownController)
@@ -55,9 +62,10 @@ struct ParagraphView: NSViewRepresentable {
       return nil
     }
 
-    if contents != context.coordinator.lastContents || lineSpacing != context.coordinator.lastLineSpacing {
+    let displayed = displayedContents
+    if displayed != context.coordinator.lastContents || lineSpacing != context.coordinator.lastLineSpacing {
       context.coordinator.sizeCache.removeAll()
-      context.coordinator.lastContents = contents
+      context.coordinator.lastContents = displayed
       context.coordinator.lastLineSpacing = lineSpacing
     }
 

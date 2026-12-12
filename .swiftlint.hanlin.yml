@@ -1,0 +1,6 @@
+parent_config: .swiftlint.yml
+
+# Keep the original Microsoft header and recognize the existing Hanlin attribution.
+file_header:
+  required_pattern: >-
+    (?://\n//  Copyright \(c\) Microsoft Corporation\. All rights reserved\.\n//  Licensed under the MIT License\. See LICENSE in the project root for license information\.\n//\n|// Copyright \(c\) 2026 Hanlin contributors\.(?: Licensed under the MIT License\.|\n// Licensed under the MIT License\. See LICENSE in the project root\.)\n)
