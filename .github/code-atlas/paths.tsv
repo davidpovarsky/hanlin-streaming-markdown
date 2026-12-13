@@ -1,0 +1,505 @@
+path	category	comparison	object	mode	bytes
+.agents/skills/pr-writer/SKILL.md	תיעוד וראיות	זהה למקור	094ba182be55fed6f1fc884438083ab7dc5bd457	100644	11456
+.agents/skills/snapshot-tests/SKILL.md	תיעוד וראיות	זהה למקור	0d26236d90f382049258eae5616428372aeaca66	100644	8874
+.claude/hooks/swiftlint-edited.sh	תיעוד וראיות	זהה למקור	e139cdf1bdb1231addd07b6179fb3a4b5e393ae9	100755	1070
+.claude/settings.json	תיעוד וראיות	זהה למקור	4dd67a52327cd3679c6f09d18425d848fd88e386	100644	306
+.claude/skills	קישור סמלי	זהה למקור	2b7a412b8fa0fb7e985b0793321bd4e698f2b6cd	120000	17
+.github/ISSUE_TEMPLATE/bug_report.yml	בנייה וכלים	זהה למקור	b38b92660945817837184828355672ccdbf8f2a7	100644	1039
+.github/ISSUE_TEMPLATE/config.yml	בנייה וכלים	זהה למקור	0086358db1eb971c0cfa8739c27518bbc18a5ff4	100644	27
+.github/copilot-instructions.md	קישור סמלי	זהה למקור	be77ac83a1895cfa9e271961ba1e565c273c717c	120000	12
+.github/dependabot.yml	בנייה וכלים	זהה למקור	c0fa85b9a04e1fd9552dd69cf868882202222687	100644	232
+.github/pull_request_template.md	תיעוד וראיות	זהה למקור	1a9a6a5f07006734c46da9d2839aaadfd8c2e32a	100644	516
+.github/workflows/ci.yml	בנייה וכלים	נתיב משותף שהשתנה	3a7da5573afd7deeab2d742f0018b5aa41acea4d	100644	4597
+.github/workflows/record-macos-snapshots.yml	בנייה וכלים	זהה למקור	6a46a84d7d19412c0ef87a41b36db3698dfcdaf4	100644	1830
+.gitignore	אחר	זהה למקור	383ad3e7fb4424547c4364cc9da5a0e5be72e572	100644	83
+.swiftlint.hanlin-upstream-baseline.json	אחר	ללא התאמה במקור	2a60e8f3f4877f7a946053e8b6e0775da6e213c9	100644	517
+.swiftlint.hanlin.yml	בנייה וכלים	ללא התאמה במקור	302fda766f94f03a2cd894244973d9e7166d1363	100644	488
+.swiftlint.yml	בנייה וכלים	זהה למקור	a11e43275f5a9294ca8f00e537a9bc509bbb1676	100644	3017
+.xcode-version	אחר	זהה למקור	0d68f8a0ebc08a494982f93bbed0d8e44153a0ef	100644	5
+AGENTS.md	תיעוד וראיות	זהה למקור	4f1b25e8bbbf31cab15eb60ba50e43005b261877	100644	9683
+CLAUDE.md	קישור סמלי	זהה למקור	47dc3e3d863cfb5727b87d785d09abf9743c0a72	120000	9
+CODE_OF_CONDUCT.md	תיעוד וראיות	זהה למקור	f9ba8cf65f3e3104dd061c178066ec8247811f33	100644	444
+CONTRIBUTING.md	תיעוד וראיות	זהה למקור	d702a4278884ba134f6f50d56245b9f6d2f51e7f	100644	3198
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/DemonstrationView.swift	מסכים ותצוגה	זהה למקור	39dd6ac3702f63e79d90641250e5848fb68ad64a	100644	4401
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/DemonstrationViewModel.swift	מצב ובקרים	זהה למקור	2d6f530665127ce2ec1b220cd0a3178c28dc15a3	100644	6248
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Demonstrations.swift	מימוש נוסף	זהה למקור	04ace254853fec4a1c30c95689e1c8fdc9f2a620	100644	2282
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Info.plist	בנייה וכלים	זהה למקור	bef10b659b75d2b66c189576502ad559312ce853	100644	1165
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LLMChatInteractor.swift	מימוש נוסף	זהה למקור	d5f8c34c13aaba25b47e9dd706d11445f0bb0cbe	100644	3910
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LLMChatView.swift	מסכים ותצוגה	זהה למקור	92a0ac038bf686ab9dc04509e562b575f6e029b5	100644	3363
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LLMChatViewModel.swift	מצב ובקרים	זהה למקור	924b55fa7f4aa74d299c5386ee71197c7e522f34	100644	1732
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LoggingMarkdownListener.swift	מימוש נוסף	זהה למקור	ee99e929316e8001d943b07152d14f0ffc6bace4	100644	4727
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/NavigationView.swift	מסכים ותצוגה	זהה למקור	fcb4f8e7f04d5ab77f5910095367063dd4d0a79f	100644	2988
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/AccentColor.colorset/Contents.json	משאבים ותרגום	זהה למקור	01c6f0bcf01ed5530ca8a7cda316cad1fa8a5d05	100644	329
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json	משאבים ותרגום	זהה למקור	13613e3ee1a9348462a11a77a619faa808a346eb	100644	177
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Contents.json	משאבים ותרגום	זהה למקור	73c00596a7fca3f3d4bdd64053b69d86745f9e10	100644	63
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Images/Contents.json	משאבים ותרגום	זהה למקור	6e965652df649eb7eefad19280d7b6f10bf088b6	100644	119
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Images/mountain-lake.imageset/Contents.json	משאבים ותרגום	זהה למקור	9acfcec318c9c29b511cd655d224456747c6a568	100644	224
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Images/mountain-lake.imageset/mountain-lake.svg	משאבים ותרגום	זהה למקור	0c87e98887eb866232d516da045ec8c89f188c07	100644	1208
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/Accent.colorset/Contents.json	משאבים ותרגום	זהה למקור	d24bcabbab4244137cf39b6f96e03f91b91d9bcf	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/AccentSoft.colorset/Contents.json	משאבים ותרגום	זהה למקור	fc7d53fab31ceb555bd7b9f58ada806bde239e07	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/BoldEmphasis.colorset/Contents.json	משאבים ותרגום	זהה למקור	93e6fc83a90eeade32df593102962a4d618a9458	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/CodeBackground.colorset/Contents.json	משאבים ותרגום	זהה למקור	f10113882b58ed99fd92a35e1abfeb1b739f9fcc	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/CodeForeground.colorset/Contents.json	משאבים ותרגום	זהה למקור	a9ad7d85af6d26c59e7a646eb7f54913a44f316a	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/CodeUnderline.colorset/Contents.json	משאבים ותרגום	זהה למקור	e027a18aa839542999e8ddba67fe9fc9a4eea9ba	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/Contents.json	משאבים ותרגום	זהה למקור	6e965652df649eb7eefad19280d7b6f10bf088b6	100644	119
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/MutedForeground.colorset/Contents.json	משאבים ותרגום	זהה למקור	46c868cc87388d7eee2660cb25843431e1af990b	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/PageBackground.colorset/Contents.json	משאבים ותרגום	זהה למקור	09abfe74f1828f90ec5c91f230ed2e48ae85079b	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/PageForeground.colorset/Contents.json	משאבים ותרגום	זהה למקור	920bed03f44d2b8f92e1b14ec6e8c6abaaa519f2	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/TableBorder.colorset/Contents.json	משאבים ותרגום	זהה למקור	6bf589009218c1e32739ab7a595126ae767862f6	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/TableHeaderBackground.colorset/Contents.json	משאבים ותרגום	זהה למקור	2b035a7194af58f82b9e4831c9f22ff2904c5895	100644	672
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/BundledImages/coastal-sunset.png	משאבים ותרגום	זהה למקור	930a550dafeca6dab55905dea75c3290d8431190	100644	97197
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/images.md	תיעוד וראיות	זהה למקור	5f4c3a60fa49c990c4e2fe34cd0bd299745f38ec	100644	1210
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/kitchen-sink.md	תיעוד וראיות	זהה למקור	cac558941c564e98ff9f912231fc763e56915f2f	100644	10008
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/math.md	תיעוד וראיות	זהה למקור	c4824a0d045d4f10742dedc67ff7f06a4e6b5e99	100644	1759
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/multi-paragraph.md	תיעוד וראיות	זהה למקור	480a0b46ae17110667f4c91a4e0959f730c8ab2a	100644	8667
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/roboto.md	תיעוד וראיות	זהה למקור	89746371555f2ed6fc0577d68e0a6f58ac977f66	100644	2487
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/tables.md	תיעוד וראיות	זהה למקור	60d3acf4732d398d67b9e5aa63dd345deb8a472e	100644	935
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Bold.ttf	משאבים ותרגום	זהה למקור	70def3f7f839a20a093ff2b1adac3dac91449a49	100644	306940
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-BoldItalic.ttf	משאבים ותרגום	זהה למקור	216f9ceea1cfcf6063430db24c42c7ab785bf81d	100644	332160
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Italic.ttf	משאבים ותרגום	זהה למקור	f0f33dbdfa5afc355bc69802eda5751085ddb9fa	100644	328640
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-LICENSE.txt	משאבים ותרגום	זהה למקור	261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64	100644	11357
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Medium.ttf	משאבים ותרגום	זהה למקור	284b1ba865d1bc19ccb29a659b7c373fb295ca24	100644	306536
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Regular.ttf	משאבים ותרגום	זהה למקור	500b1045b0c94d83d2e6798aaf1faa55a2dab6fc	100644	305608
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/RobotoTheme.swift	רכיבי ממשק	זהה למקור	7f7fc030a5f9f1f4dc0b26b71673345c4df99ca3	100644	5091
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SampleMarkdownTheme.swift	רכיבי ממשק	זהה למקור	72c022dca890a8f0b80f18ea702304846da6f421	100644	8799
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SampleSettings.swift	מימוש נוסף	זהה למקור	adea41a68116e2f4a0a153b5081387b2e81feedb	100644	802
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SettingsView.swift	מסכים ותצוגה	זהה למקור	ac97ff65b18af035881957507cbd4edd83f32521	100644	1126
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/StreamingControlPanelView.swift	מסכים ותצוגה	זהה למקור	2b5da1e9e8e2958f33eaf52a866f9d118a264388	100644	8315
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/StreamingSpeed.swift	מימוש נוסף	זהה למקור	adf32fa2493f8ad844f0bbe1cb766d1f32c31a9b	100644	772
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSampleApp.swift	מימוש נוסף	זהה למקור	42b645bc0afb803e3fdb5334319fbae0257b67e2	100644	466
+Examples/SwiftStreamingMarkdownSample/project.yml	בנייה וכלים	זהה למקור	1ae6dc5e8036a2e689bf2f016ce89dffd7d6dc22	100644	2184
+LICENSE	אחר	זהה למקור	9e841e7a26e4eb057b24511e7b92d42b257a80e5	100644	1141
+ML231-LICENSE.txt	אחר	ללא התאמה במקור	a8fa8b664b6548472faffade4bdde46f99839dc7	100644	1070
+Makefile	אחר	זהה למקור	ea108081484d3d9c3db2663eae0ba80c1cd2f74f	100644	2653
+Package.resolved	בנייה וכלים	זהה למקור	e02a15b26472b5032d144e365d7e1f605b5d036a	100644	2731
+Package.swift	בנייה וכלים	זהה למקור	1f3ddab1cbb73cc02a6539d37d9d413cf733819e	100644	1791
+README.md	תיעוד וראיות	זהה למקור	efae63a82319f23989f144a01e8be29d07043eaa	100644	11711
+SECURITY.md	תיעוד וראיות	זהה למקור	e751608fcd55622cc1f88f30833bffe3e0aed236	100644	542
+Sources/MarkdownText/Block/BlockConvertible.swift	מימוש נוסף	זהה למקור	2c971c3fce8a6029bf6cfb86b0fe40f97e21707a	100644	851
+Sources/MarkdownText/Block/BlockQuote+.swift	מימוש נוסף	זהה למקור	cfe8453fd676a09356837725bc9d29bd86e4469f	100644	1096
+Sources/MarkdownText/Block/CodeBlock+.swift	מימוש נוסף	זהה למקור	a65c07cfa5f8e576dd63695bc68ffad566f9501e	100644	583
+Sources/MarkdownText/Block/Document+.swift	מימוש נוסף	זהה למקור	c3b4a7776383f9922e9d26989c245a452d7f9e96	100644	459
+Sources/MarkdownText/Block/Heading+.swift	מימוש נוסף	זהה למקור	9b80a745d1931084cd2fd6c8e76e9f419bb24f36	100644	1389
+Sources/MarkdownText/Block/OrderedList+.swift	מימוש נוסף	זהה למקור	5cbf36978d21fe950791f96bcfc90e1843075424	100644	768
+Sources/MarkdownText/Block/Paragraph+.swift	מימוש נוסף	זהה למקור	d1162c04f5a18f473387fbfb17aa26ea146ddab5	100644	3174
+Sources/MarkdownText/Block/Table+.swift	מימוש נוסף	זהה למקור	94d4ee5a8ae5d1620e1aa226e76bc439b669b1a1	100644	1893
+Sources/MarkdownText/Block/ThematicBreak+.swift	מימוש נוסף	זהה למקור	3fa0b607f4dfd0ac8c47ed06a876b2abbb56adc4	100644	431
+Sources/MarkdownText/Block/UnorderedList+.swift	מימוש נוסף	זהה למקור	7c805e9f60ce62143640356e40200d1119eb8cfe	100644	1183
+Sources/MarkdownText/Citation/CitationCoder.swift	מימוש נוסף	זהה למקור	f20fdb1ff2d58896d0e510145f4740da3a0422ea	100644	3756
+Sources/MarkdownText/Citation/InlineAttachmentData.swift	מימוש נוסף	זהה למקור	d39d9e3f83361c25e88fc2fed6688fb1a0447ec6	100644	456
+Sources/MarkdownText/Citation/InlineCitationAttachment.swift	מימוש נוסף	נתיב משותף שהשתנה	9352a5925c5e78da6b4a1851a132f017b3e7ba71	100644	6781
+Sources/MarkdownText/ContextMenu/MarkdownDocumentSelection.swift	מימוש נוסף	ללא התאמה במקור	1eda80d2177a4c772dd57d8b5d3dc0d8a986f80b	100644	1421
+Sources/MarkdownText/ContextMenu/MarkdownSelectionHighlight.swift	מימוש נוסף	ללא התאמה במקור	b5448ce5ed1f1667cf3ab0d202c99bf399fd578e	100644	4161
+Sources/MarkdownText/ContextMenu/MarkdownSelectionText.swift	מימוש נוסף	ללא התאמה במקור	88d106f5d80e03bcbed196da8421783b48d71731	100644	1552
+Sources/MarkdownText/ContextMenu/MarkdownTextSelection.swift	מימוש נוסף	ללא התאמה במקור	29d0cea6c0ee15750844998c8753391d2bb1a9f7	100644	3067
+Sources/MarkdownText/ContextMenu/TextContextMenu.swift	מימוש נוסף	נתיב משותף שהשתנה	3191477e9c58f473aa91c50292ecb9d28a66807e	100644	2999
+Sources/MarkdownText/ContextMenu/TextContextMenuGroup.swift	מימוש נוסף	זהה למקור	90aab7445c2653cd4771f9eed831577a0b90fe54	100644	1641
+Sources/MarkdownText/ContextMenu/TextContextMenuItem.swift	מימוש נוסף	זהה למקור	f744decfb38dd6599c8842bcfd258642e9376eb9	100644	1449
+Sources/MarkdownText/Inline/InlineConvertible.swift	מימוש נוסף	זהה למקור	90bd9abe1ee6c73eb2ee0976d72108960c9b9207	100644	1125
+Sources/MarkdownText/Inline/Markdown+InlineConvertible.swift	מימוש נוסף	זהה למקור	952cdf9026ed940011f4fb2849c277e74916166a	100644	8344
+Sources/MarkdownText/Inline/Markup+.swift	מימוש נוסף	זהה למקור	764896cb643ec97f907c01bfb1b4aa9edc1401fa	100644	343
+Sources/MarkdownText/MarkdownView.swift	מסכים ותצוגה	נתיב משותף שהשתנה	aadbdb9d0ebd26cddf8f3794d0236b2fcfc848d6	100644	5065
+Sources/MarkdownText/Models/CodeBlockConfig.swift	מודלים וחוזים	זהה למקור	fb8a771822beb48f085441fa276dcba020cbb04c	100644	7107
+Sources/MarkdownText/Models/ImageConfig+SourceResolution.swift	מודלים וחוזים	זהה למקור	2a1aff5c0214be01495d26bf387c171f8628537e	100644	2967
+Sources/MarkdownText/Models/ImageConfig.swift	מודלים וחוזים	זהה למקור	6a3a82e39d2c4a18a00e14ac6c906f21a2b0e9fb	100644	3261
+Sources/MarkdownText/Models/ImageData.swift	מודלים וחוזים	זהה למקור	2bfb77419f45aae881ab2ed08c72de9e51065247	100644	2625
+Sources/MarkdownText/Models/LatexAttachmentData.swift	מודלים וחוזים	זהה למקור	8ce6ca3c321d12b5c661cd68d3397b4cdad100f2	100644	322
+Sources/MarkdownText/Models/ListItem+.swift	מודלים וחוזים	זהה למקור	cdd849b7805da2ddaa6d2b1bac294806e782c8d8	100644	509
+Sources/MarkdownText/Models/MarkdownCodeBlock.swift	מודלים וחוזים	ללא התאמה במקור	bdd0f2f139bb19814afb499250dfca989ed8d57d	100644	2177
+Sources/MarkdownText/Models/MarkdownDocumentPart.swift	מודלים וחוזים	ללא התאמה במקור	353392f9c0aff7dff0c65154e79eb621fd49ce82	100644	1398
+Sources/MarkdownText/Models/MarkdownImage.swift	מודלים וחוזים	זהה למקור	180a06dfc1808ce43c26f176d4f427c5a0cb1354	100644	1110
+Sources/MarkdownText/Models/MarkdownRenderConfig+Builders.swift	מודלים וחוזים	נתיב משותף שהשתנה	b625b8c1dd509ac830ad15e9b63521994cbd1413	100644	10310
+Sources/MarkdownText/Models/MarkdownRenderConfig.swift	מודלים וחוזים	נתיב משותף שהשתנה	7d523f1a6109f2c371250c12ec2f2d10e46f05c8	100644	15098
+Sources/MarkdownText/Models/MarkdownRenderable+Namespace.swift	מודלים וחוזים	ללא התאמה במקור	862e65576091b9f25af87fef37a3469c32ea061b	100644	1666
+Sources/MarkdownText/Models/MarkdownRenderable.swift	מודלים וחוזים	נתיב משותף שהשתנה	723eae11024f8536fab15e752026a20814f14373	100644	3159
+Sources/MarkdownText/Models/MarkdownSelectionDocument.swift	מודלים וחוזים	ללא התאמה במקור	dc73b093fb5bc61a8200ae5e35608f27ec780925	100644	8114
+Sources/MarkdownText/Models/Markup+ID.swift	מודלים וחוזים	נתיב משותף שהשתנה	5b10c0c24e013e73dadab62632100d4d0dc2d580	100644	520
+Sources/MarkdownText/Models/NativeTextEditPlan.swift	מודלים וחוזים	ללא התאמה במקור	8634a13b15de6676e8bfba386f1c2d2c9feaed4e	100644	2269
+Sources/MarkdownText/Models/RenderableDocument+CodeFences.swift	מודלים וחוזים	ללא התאמה במקור	56ed94fe38fbb12844e8196548f76e8e9eb2453b	100644	2278
+Sources/MarkdownText/Models/RenderableDocument.swift	מודלים וחוזים	נתיב משותף שהשתנה	58909c8e1992135cc2f4aed26967733fbf4360d6	100644	6116
+Sources/MarkdownText/Models/TextSelectionConfig.swift	מודלים וחוזים	נתיב משותף שהשתנה	f89e6300235a3d2a60188a67d94b0dcaf2d69815	100644	2065
+Sources/MarkdownText/Parser/LaTexPreProcessor.swift	מימוש נוסף	נתיב משותף שהשתנה	f7315114ab6e564c6c598267994d6fcbe0afd49c	100644	10872
+Sources/MarkdownText/Parser/MarkdownDocumentParser.swift	מימוש נוסף	ללא התאמה במקור	9f4fb5ed1fe6a14cb0415381c8ef5533eade090b	100644	1973
+Sources/MarkdownText/Parser/MarkdownParseOption.swift	מימוש נוסף	נתיב משותף שהשתנה	6dc99ef1aed4efbcdfe903d50e3b017724a531ae	100644	2254
+Sources/MarkdownText/Parser/MarkdownParseResult.swift	מימוש נוסף	נתיב משותף שהשתנה	83009c4743fb18b32802263f61df5cb0c193a653	100644	853
+Sources/MarkdownText/Parser/MarkdownParser.swift	מימוש נוסף	נתיב משותף שהשתנה	f8bc641a9cd07dd3e4bc48ca32d2b32b3d75dd8b	100644	1604
+Sources/MarkdownText/Parser/MarkdownParserImpl.swift	מימוש נוסף	נתיב משותף שהשתנה	17c3e2302f18d183048f38ab200c0d6c5824e9aa	100644	1824
+Sources/MarkdownText/Parser/Rewriters/ImageBlockRewriter.swift	מימוש נוסף	זהה למקור	31810e7d1b0a987ea0ddec62e206fe556107cafe	100644	1898
+Sources/MarkdownText/Parser/Rewriters/PartialEmphasisRewriter.swift	מימוש נוסף	זהה למקור	fadf4ad3bb52e7df217837c9ff9252940c8010a4	100644	5337
+Sources/MarkdownText/Parser/Rewriters/PartialTableRewriter.swift	מימוש נוסף	זהה למקור	7e565cb979a45018c9ed9e84d03a8aabb96b75e2	100644	671
+Sources/MarkdownText/Parser/Scanners/MarkupPostParsingRewriter.swift	מימוש נוסף	זהה למקור	b4321860e163126334ca1c1c12a98b81681d71f9	100644	1753
+Sources/MarkdownText/Parser/Scanners/MarkupScanner.swift	מימוש נוסף	זהה למקור	cc98039d0a03d497b6029dc9af454d7c086a298e	100644	463
+Sources/MarkdownText/Parser/Scanners/PartialEmphasisScanner.swift	מימוש נוסף	זהה למקור	0f9bf813b992edb81eddb1497571d1715cee00c6	100644	1381
+Sources/MarkdownText/Parser/Scanners/PartialTableScanner.swift	מימוש נוסף	זהה למקור	50a033d42b7cab23808eba579bafc3fd1d6601f8	100644	1763
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Contents.json	משאבים ותרגום	זהה למקור	6e965652df649eb7eefad19280d7b6f10bf088b6	100644	119
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Contents.json	משאבים ותרגום	זהה למקור	6e965652df649eb7eefad19280d7b6f10bf088b6	100644	119
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Static/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Static/Stone/350.colorset/Contents.json	משאבים ותרגום	זהה למקור	aca3cf2f792ad04aec8d94f042fba3cc62b1341a	100644	264
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Static/Stone/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Accent/600.colorset/Contents.json	משאבים ותרגום	זהה למקור	14350fd7dc062b73d33944e6c8e31ffa2851b74b	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Accent/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Page/Chat/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Page/Chat/flat.colorset/Contents.json	משאבים ותרגום	זהה למקור	f5ac8c6a603f3ee18d4bad536ee7f50dd992bd3b	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Page/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Foreground/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Foreground/pressed.colorset/Contents.json	משאבים ותרגום	זהה למקור	d29ed68a824551d49a51f7fc4be790169bb3a140	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Foreground/rest.colorset/Contents.json	משאבים ותרגום	זהה למקור	403f65fff919524b283f208081d2d9c5a005101e	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Background/750.colorset/Contents.json	משאבים ותרגום	זהה למקור	c83e68182a83b65adf5e8281d2f6548ad83b4a18	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Background/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Foreground/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Foreground/functionparameter.colorset/Contents.json	משאבים ותרגום	זהה למקור	ccf641f3ed212b0153148dbd4d3fdfceab247ee3	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Foreground/header.colorset/Contents.json	משאבים ותרגום	זהה למקור	ceedce804c3cad61d379d1b72add1e02af60c17c	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Table/Background/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Table/Background/header.colorset/Contents.json	משאבים ותרגום	זהה למקור	646737db5e42f3481e55945837511476fc52f513	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Table/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/450.colorset/Contents.json	משאבים ותרגום	זהה למקור	e3b515239738bec7666abc00a1dada46d58f7bbf	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/550.colorset/Contents.json	משאבים ותרגום	זהה למקור	4512a43eb621ac89fc926ba2cd7107214e4aed22	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/650.colorset/Contents.json	משאבים ותרגום	זהה למקור	d5fbed13138ac7e0c5593117ccb8d8a12fdda3e9	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/750.colorset/Contents.json	משאבים ותרגום	זהה למקור	4c108bc71877fa22cbfdf81c7eb933ad408670b2	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/800.colorset/Contents.json	משאבים ותרגום	זהה למקור	403f65fff919524b283f208081d2d9c5a005101e	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Overlay/Black/5.colorset/Contents.json	משאבים ותרגום	זהה למקור	08a2181a26d43577ad3f05f4b7ea5ba33c2f828c	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Overlay/Black/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Overlay/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Default/250.colorset/Contents.json	משאבים ותרגום	זהה למקור	172b8b09f02fdec5a181ca3acf1f3718a7dc9bcd	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Default/300.colorset/Contents.json	משאבים ותרגום	זהה למקור	16ba93e10aabae7b077f22e6e7b4caaa6ef716e8	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Default/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Muted/300.colorset/Contents.json	משאבים ותרגום	זהה למקור	aa831a62b0e30612ceec11260c080e944f25a078	100644	626
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Muted/Contents.json	משאבים ותרגום	זהה למקור	15fba30d868b251da5fce09d97518df22e7a13c8	100644	135
+Sources/MarkdownText/Resources/Assets.xcassets/Contents.json	משאבים ותרגום	זהה למקור	73c00596a7fca3f3d4bdd64053b69d86745f9e10	100644	63
+Sources/MarkdownText/Resources/Localizable.xcstrings	משאבים ותרגום	זהה למקור	4542441d4ed8182d4c9ae8bf0dd41b78f3c5b741	100644	51044
+Sources/MarkdownText/Resources/Media.xcassets/Contents.json	משאבים ותרגום	זהה למקור	73c00596a7fca3f3d4bdd64053b69d86745f9e10	100644	63
+Sources/MarkdownText/Resources/Media.xcassets/Copy.imageset/Contents.json	משאבים ותרגום	זהה למקור	b8ca009b116e15c9cd2a4a199cb725963c40e724	100644	223
+Sources/MarkdownText/Resources/Media.xcassets/Copy.imageset/Copy.svg	משאבים ותרגום	זהה למקור	0ea25dda050a66cbad9d9f47cebd4ed0821e4abf	100644	526
+Sources/MarkdownText/Resources/Media.xcassets/CopyFilled.imageset/Contents.json	משאבים ותרגום	זהה למקור	7ad01cb30a0a2e6df57912365cde1490d17f2d60	100644	229
+Sources/MarkdownText/Resources/Media.xcassets/CopyFilled.imageset/CopyFilled.svg	משאבים ותרגום	זהה למקור	9061b7a9230760e77b69875f486ebf078cd189a9	100644	407
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/Contents.json	משאבים ותרגום	זהה למקור	c03f4805e22ac3ca6116bd1c5c1becac9edf4c5e	100644	394
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/copy_icon_14.png	משאבים ותרגום	זהה למקור	015bbb71f198df69585a221f259fcd5860647e55	100644	361
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/copy_icon_14@2x.png	משאבים ותרגום	זהה למקור	dce896a9116c46066c72c2cd91f3ed6296f37cf9	100644	509
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/copy_icon_14@3x.png	משאבים ותרגום	זהה למקור	f12d749e071463c320dcb61dbe24c560af9d001e	100644	636
+Sources/MarkdownText/Resources/Media.xcassets/downloadArrow.imageset/Contents.json	משאבים ותרגום	זהה למקור	18ca4187d2cf79c7ccff24ddacdd524f3ae30be7	100644	232
+Sources/MarkdownText/Resources/Media.xcassets/downloadArrow.imageset/downloadArrow.svg	משאבים ותרגום	זהה למקור	9aa1b7bf967f520979146d0922481237e3cf1e60	100644	894
+Sources/MarkdownText/StreamedMarkdownView.swift	מסכים ותצוגה	זהה למקור	f55e82c1ca5a923e329cdb22495af933249c8e46	100644	2996
+Sources/MarkdownText/Style/Color+Dynamic.swift	רכיבי ממשק	זהה למקור	c2c6b73a54f31ff34d1ec732e523907a4703e791	100644	1071
+Sources/MarkdownText/Style/Colors+Static.swift	רכיבי ממשק	זהה למקור	c375a427566ca7d27fa559d233ec0ec21c65cf2e	100644	359
+Sources/MarkdownText/Style/Colors+Theme.swift	רכיבי ממשק	זהה למקור	24f09cd7a9b9ff521f5ff9ed8e483ba51774cb49	100644	2595
+Sources/MarkdownText/Style/TextFonts.swift	רכיבי ממשק	זהה למקור	e8ef08ef96960baf3cadd90fe03fb42a257c3fef	100644	2685
+Sources/MarkdownText/Style/Typography.swift	רכיבי ממשק	זהה למקור	cee577aea75fa12044e1ab4a7ae5cb2a1b9a8976	100644	6860
+Sources/MarkdownText/TextTransition/FadeInTextTransition.swift	מימוש נוסף	זהה למקור	f04ae4586e8e0ee6ab06671bdd1fbfac0bb8a6a5	100644	5051
+Sources/MarkdownText/TextTransition/FadeInTextTransitionViewModifier.swift	מימוש נוסף	זהה למקור	5a972899751f51944e35cacc5dff930cf6b6a473	100644	2152
+Sources/MarkdownText/UI/BlockMathView.swift	מסכים ותצוגה	זהה למקור	fb239bf68a9af608f1cf4b4bdb599ff04ffa6af9	100644	2400
+Sources/MarkdownText/UI/BlockQuoteView.swift	מסכים ותצוגה	זהה למקור	608457ba1402f36dc6f0a1931831ddb25d89887c	100644	2023
+Sources/MarkdownText/UI/BlockView.swift	מסכים ותצוגה	נתיב משותף שהשתנה	aa151d82cf1107c238352da511176c853053aca3	100644	3142
+Sources/MarkdownText/UI/CodeBlockView.swift	מסכים ותצוגה	נתיב משותף שהשתנה	fbc08a0cd4451cc6b565d2ae62c752c426dae377	100644	6820
+Sources/MarkdownText/UI/DocumentView.swift	מסכים ותצוגה	נתיב משותף שהשתנה	29b3650fc4906c97ed2e047cba80c8a1b92a56b6	100644	4476
+Sources/MarkdownText/UI/EdgeBorder.swift	מסכים ותצוגה	זהה למקור	89e923cbfa1607ab441abd2d81c1cab1c714aa9a	100644	1011
+Sources/MarkdownText/UI/HighlightTaskManager.swift	מסכים ותצוגה	נתיב משותף שהשתנה	0186e49bb54a9934aa75be8bb44261f2b591080d	100644	3428
+Sources/MarkdownText/UI/Images/BlockImageFailureView.swift	משאבים ותרגום	זהה למקור	be90394b448b0be9b3ce8dfe99f5c5e15c67c6fa	100644	489
+Sources/MarkdownText/UI/Images/BlockImageLoadingView.swift	משאבים ותרגום	זהה למקור	ef44f5926d63ba3c73265f6c89496c8f32ad6a53	100644	495
+Sources/MarkdownText/UI/Images/BlockImageView.swift	משאבים ותרגום	נתיב משותף שהשתנה	93c7fe2a5f0e555d6c3d865dc2230940d6e7f2e6	100644	2739
+Sources/MarkdownText/UI/Images/BundledResourceImage.swift	משאבים ותרגום	זהה למקור	a2cec353b990dd9003bd7f1c39db463658f5247c	100644	858
+Sources/MarkdownText/UI/Images/ImageViewerView.swift	משאבים ותרגום	זהה למקור	6d0bccc9af810ece642b7c5aec34514d58d064f5	100644	3425
+Sources/MarkdownText/UI/Images/PinchZoomView.swift	משאבים ותרגום	זהה למקור	01c232e115a556267a611654f884bd941134c50e	100644	7380
+Sources/MarkdownText/UI/MarkdownEmbeddedBlockRenderer.swift	מסכים ותצוגה	ללא התאמה במקור	89e657ad90f091da48ec20e01cf7eaa8a6d4d211	100644	2212
+Sources/MarkdownText/UI/MarkdownLiveParagraphRenderer.swift	מסכים ותצוגה	ללא התאמה במקור	7093175a46435b67b6c2fc269de404aec2b3d9e4	100644	1012
+Sources/MarkdownText/UI/OrderedListView.swift	מסכים ותצוגה	זהה למקור	84bd6f37b34f58a3636951cf8a7a7eade156f9a6	100644	3980
+Sources/MarkdownText/UI/Paragraph/AppKit/ParagraphNSView.swift	מסכים ותצוגה	נתיב משותף שהשתנה	e272ae647c8615ae2b3793f1fabc1338bc8735ea	100644	14653
+Sources/MarkdownText/UI/Paragraph/AppKit/ParagraphView+macOS.swift	מסכים ותצוגה	נתיב משותף שהשתנה	881d7c16d4abf538c2dafa8d53d7aaf7694e5415	100644	3435
+Sources/MarkdownText/UI/Paragraph/LatexViewProvider.swift	מצב ובקרים	זהה למקור	d5d2266df9d48f7127fae8d76be58677fb9bf80f	100644	4327
+Sources/MarkdownText/UI/Paragraph/MarkdownParagraphLayout.swift	מסכים ותצוגה	ללא התאמה במקור	294cda6cccfbdfe53ff6de6642da85fdfa30c3ec	100644	4514
+Sources/MarkdownText/UI/Paragraph/MarkdownWordAnimationStyle.swift	רכיבי ממשק	ללא התאמה במקור	b7df864f58e818fe676575930e228a7bcb191066	100644	1126
+Sources/MarkdownText/UI/Paragraph/ParagraphAnimation.swift	מסכים ותצוגה	זהה למקור	525d2d392a6946162b4052fb490ae4837f6fa636	100644	758
+Sources/MarkdownText/UI/Paragraph/ParagraphViewCache.swift	אחסון ונתונים	זהה למקור	6d357dc92f92116d0d8bb07959fee68e88b0d2e8	100644	1035
+Sources/MarkdownText/UI/Paragraph/UIKit/MarkdownRichBlockAttachment.swift	מסכים ותצוגה	ללא התאמה במקור	81fdb4e35a25b13c3562de19b25962b36aec49cc	100644	16374
+Sources/MarkdownText/UI/Paragraph/UIKit/MotionLabWordLayer.swift	מסכים ותצוגה	ללא התאמה במקור	a932dfe73800de3d7839a9299d7879ec773410b9	100644	2777
+Sources/MarkdownText/UI/Paragraph/UIKit/ParagraphUIView.swift	מסכים ותצוגה	נתיב משותף שהשתנה	0aebfa62077ffd71922d6fb44fe2e56176cf6992	100644	35165
+Sources/MarkdownText/UI/Paragraph/UIKit/ParagraphView+iOS.swift	מסכים ותצוגה	נתיב משותף שהשתנה	3d96350168c46520a4dcba3fc5f7eb51c7361ed1	100644	8206
+Sources/MarkdownText/UI/TableView.swift	מסכים ותצוגה	זהה למקור	84579b069b95e017dd8cc66bc096ce10733dba75	100644	23991
+Sources/MarkdownText/UI/TextSelection/SelectableTextView.swift	מסכים ותצוגה	זהה למקור	0c08d7668fb96c8850c62c698666013b128914f2	100644	3961
+Sources/MarkdownText/UI/TextSelection/TextSelectionView.swift	מסכים ותצוגה	זהה למקור	a325fea3fef8fa36342286c5cbb3d8f42c9c97d1	100644	2117
+Sources/MarkdownText/UI/ThematicBreakView.swift	מסכים ותצוגה	זהה למקור	e38f48fcf0c271bd212456dab530d5e309aa2108	100644	478
+Sources/MarkdownText/UI/UnorderedListView.swift	מסכים ותצוגה	זהה למקור	8b65e25e1c9efd50608f507191172f30fd68cb7f	100644	4360
+Sources/MarkdownText/Utilities/AppAppearance.swift	מימוש נוסף	זהה למקור	d42931d28dc4cfd34c94b6a080f3b81806d8e959	100644	1417
+Sources/MarkdownText/Utilities/Image+MDImage.swift	מימוש נוסף	זהה למקור	4323a3619382b980d34a7fb25ef4ec6054ecbef0	100644	424
+Sources/MarkdownText/Utilities/MDColor+Hex.swift	מימוש נוסף	זהה למקור	aba3def45954877bb53535550f8c45fc1a2b7b5f	100644	2299
+Sources/MarkdownText/Utilities/MDColor.swift	מימוש נוסף	זהה למקור	d32750fcdd68e4f12141798e6d66ef866338395e	100644	945
+Sources/MarkdownText/Utilities/MDEdgeInsets.swift	מימוש נוסף	זהה למקור	89392be94b14fc4b2644ac629e13f122d9e22062	100644	565
+Sources/MarkdownText/Utilities/MDFont.swift	מימוש נוסף	זהה למקור	679963b860b00804fa7a62206f53d97b8f8766bb	100644	517
+Sources/MarkdownText/Utilities/MDImage.swift	מימוש נוסף	זהה למקור	f0ede9fcddf66e79d9ba5de44d91e66996c6eedc	100644	834
+Sources/MarkdownText/Utilities/MDParagraphView.swift	מסכים ותצוגה	זהה למקור	eb8e4597476106ba2c3f1f7823a047778ac91e6f	100644	555
+Sources/MarkdownText/Utilities/MarkdownListener.swift	מימוש נוסף	נתיב משותף שהשתנה	0a4e2fdcc52babb060c48b08dfb4407af32b0890	100644	4166
+Sources/MarkdownText/Utilities/MarkdownRenderRetention.swift	מימוש נוסף	ללא התאמה במקור	2adab0d958d69033fba8635ab453aabface6e747	100644	2784
+Sources/MarkdownText/Utilities/NSAttributedString+.swift	מימוש נוסף	זהה למקור	d3af12e094b188827a9a83a71b40c0693b91c265	100644	1966
+Sources/MarkdownText/Utilities/NSFont+LineHeight.swift	מימוש נוסף	זהה למקור	3bac1d60fd0aa5c3de5b92481f258047fbb91aba	100644	399
+Sources/MarkdownText/Utilities/String+.swift	מימוש נוסף	זהה למקור	4e408c397922641271e3d11cfe95aac68afede7a	100644	8108
+Sources/MarkdownText/Utilities/String+BundledImage.swift	מימוש נוסף	זהה למקור	125d0a2befa7d72f8147ae6ad8e61fc97a83d54f	100644	1722
+Sources/MarkdownText/Utilities/TaskExtensions.swift	מימוש נוסף	זהה למקור	3ddfbe1a718a3acb38d4fc36ecf58d05b39328e8	100644	509
+Sources/MarkdownText/Utilities/URL+MixedEncoding.swift	מימוש נוסף	זהה למקור	9d9da4753b463e1ae5c3fa6ac9305cc7f9dd7a5e	100644	806
+Sources/MarkdownText/Utilities/View+If.swift	מסכים ותצוגה	זהה למקור	1f8fdbd6bc63de0d2068ce62dd7af94841da3ca0	100644	374
+Sources/MarkdownText/Utilities/View+TrackSize.swift	מסכים ותצוגה	זהה למקור	2f2152253e1f4cd48e532ff6871dac91d3d01f47	100644	1038
+Sources/MarkdownText/Utilities/WithLock.swift	מימוש נוסף	זהה למקור	fb6092a9686f5dee0f35239e79dd098e3941bd5d	100644	953
+Tests/MarkdownTextTests/AttributeTypeSafetyTests.swift	בדיקות	זהה למקור	09ac22932b28d8b0f1ecf8e34b9bd3173933c223	100644	3598
+Tests/MarkdownTextTests/BlockQuoteViewSnapshotTests.swift	בדיקות	זהה למקור	f4db8eb0193f1a214e6b6cff014bd0eb031633a9	100644	3197
+Tests/MarkdownTextTests/CitationIconTests.swift	בדיקות	ללא התאמה במקור	ff0160bd63989af8206bb64725e727d639c0aa40	100644	3389
+Tests/MarkdownTextTests/CodeBlockConfigTests.swift	בדיקות	זהה למקור	29ad8112fbcfb754675eefcfc175dffeb2cbbb2e	100644	1544
+Tests/MarkdownTextTests/CodeBlockRendererTests.swift	בדיקות	ללא התאמה במקור	8c198bbf9f76ad0238e34ea80b0556d34aade496	100644	4061
+Tests/MarkdownTextTests/ContinuousDocumentSelectionTests.swift	בדיקות	ללא התאמה במקור	bad09d8833645a26f54a0b3221dc93f77579ac04	100644	9469
+Tests/MarkdownTextTests/EscapedCurrencyReproductionTests.swift	בדיקות	ללא התאמה במקור	d93528fdba290543b33b4f102cacd618c4711fab	100644	601
+Tests/MarkdownTextTests/ExtractPlainTextTests.swift	בדיקות	זהה למקור	0e9763f25c719eac9eb4a567a5dde37b5bc80f6a	100644	3668
+Tests/MarkdownTextTests/HanlinSelectionTests.swift	בדיקות	ללא התאמה במקור	0f0f2afce2b9ce03c4c16f4f6b222acb77c9b873	100644	3269
+Tests/MarkdownTextTests/ImageBlockRenderingTests.swift	בדיקות	זהה למקור	3d3351d6ec2b63b661c1c89f16ea36c5038fa15e	100644	7353
+Tests/MarkdownTextTests/ImageBlockRewriterTests.swift	בדיקות	זהה למקור	5a70aea419c27efefa2f07fad062be1167622333	100644	2966
+Tests/MarkdownTextTests/ImageBlockSnapshotTests.swift	בדיקות	זהה למקור	78485cbe1faa8cc9feeaea184b5469c9db4af5c0	100644	1529
+Tests/MarkdownTextTests/ImageConfigTests.swift	בדיקות	זהה למקור	b88a027231075c54add525248eab1aa102ff9efc	100644	4069
+Tests/MarkdownTextTests/ImageTapTests.swift	בדיקות	זהה למקור	63b750a858e03984ff705752119d386c7f81cd05	100644	4213
+Tests/MarkdownTextTests/LaTexPreProcessorTests.swift	בדיקות	נתיב משותף שהשתנה	2870bc473fca60fd0f94ba58eb5131b2c189e22a	100644	11268
+Tests/MarkdownTextTests/LinkRenderingTests.swift	בדיקות	זהה למקור	4b7ab21641ca3baf4f90f68e74b70e95de31a254	100644	2793
+Tests/MarkdownTextTests/MarkdownDocumentBoundaryTests.swift	בדיקות	ללא התאמה במקור	b417b57bfcb42cc7a6bb7dae00a3482c3ff0f99d	100644	1529
+Tests/MarkdownTextTests/MarkdownParserTests.swift	בדיקות	זהה למקור	066f9d0744f68f0070209815c22a6510be25b91e	100644	1832
+Tests/MarkdownTextTests/MarkdownRenderRetentionTests.swift	בדיקות	ללא התאמה במקור	c2539a7c267129d7f5d19cdf9a4d9e38fef6f845	100644	3614
+Tests/MarkdownTextTests/MarkdownTextSnapshotTests.swift	בדיקות	זהה למקור	213b2eb31ba72b91da1c2f0460f5299e869da70f	100644	11276
+Tests/MarkdownTextTests/MarkdownTextTests.swift	בדיקות	זהה למקור	2f81132cef41ce6d1f8550598b1d0436e929c963	100644	11210
+Tests/MarkdownTextTests/MotionLabWordProgressTests.swift	בדיקות	ללא התאמה במקור	97b7506d94566ac4f950ee30b656ea9c45b84a2c	100644	665
+Tests/MarkdownTextTests/OrderedListViewTests.swift	בדיקות	זהה למקור	f868cf28e035029ee2b5d2061587730063370650	100644	2238
+Tests/MarkdownTextTests/ParagraphLayoutDirectionTests.swift	בדיקות	ללא התאמה במקור	16b06eab547a767ce90e28b0f00d9065663c97f9	100644	9355
+Tests/MarkdownTextTests/ParagraphLinkHostTests.swift	בדיקות	ללא התאמה במקור	9372ed3aa402196d6f6cfe28871865647acc2a63	100644	2654
+Tests/MarkdownTextTests/ParagraphNSViewTests.swift	בדיקות	זהה למקור	ea01de685c9eab9aaa0fd0eb85b34b2b34c5bb40	100644	1833
+Tests/MarkdownTextTests/ParagraphQuotationDirectionTests.swift	בדיקות	ללא התאמה במקור	18fb431393de1dcbcd6c3a7b0bf00adf926f438c	100644	12500
+Tests/MarkdownTextTests/ParagraphViewTests.swift	בדיקות	זהה למקור	d1d932fc18a203b129ed79e5ae8cae1b9f102a24	100644	11895
+Tests/MarkdownTextTests/PartialMarkdownRewriterTests.swift	בדיקות	זהה למקור	1d16b20f5694d9769773813ce95378bbecf31b91	100644	7488
+Tests/MarkdownTextTests/Resources/sample-landscape.png	בדיקות	זהה למקור	ffc8fc1cfc443f72deb087880633a175f0eac646	100644	1530
+Tests/MarkdownTextTests/RichBlockAttachmentRenderingTests.swift	בדיקות	ללא התאמה במקור	56c0434abcf052157463cb1fe2b05adb18e01002	100644	41998
+Tests/MarkdownTextTests/SnapshotTestFoundation/CanvasView.swift	בדיקות	זהה למקור	24ece97a822d217b92803bf0640ef4bc7d45e32f	100644	784
+Tests/MarkdownTextTests/SnapshotTestFoundation/IOSVariant.swift	בדיקות	זהה למקור	2618effaafb865c99c3318492051fd323c7671a9	100644	5604
+Tests/MarkdownTextTests/SnapshotTestFoundation/MacVariant.swift	בדיקות	זהה למקור	4bdac8fb9a57826989de300e3a919bde8df335da	100644	5489
+Tests/MarkdownTextTests/SnapshotTestFoundation/SnapshotTestCase.swift	בדיקות	זהה למקור	bd06563f055e36137d0bacd883202aea8fa86902	100644	2988
+Tests/MarkdownTextTests/TableViewSnapshotTests.swift	בדיקות	זהה למקור	17f4b64b24cb52828b0784f6849e3788612483e6	100644	7380
+Tests/MarkdownTextTests/TableViewTests.swift	בדיקות	זהה למקור	cdd6039d836c16b44b895661dc209daef59a5f19	100644	3487
+Tests/MarkdownTextTests/TaskListTests.swift	בדיקות	זהה למקור	0284f0854040e881f83df9c1f1f286291f0ef1c7	100644	2452
+Tests/MarkdownTextTests/TypographyPropagationTests.swift	בדיקות	זהה למקור	f7c1e1ca540b1134215800f99a968f49dc1146b0	100644	3073
+Tests/MarkdownTextTests/UnorderedListViewTests.swift	בדיקות	זהה למקור	c24ba143b91d477bc8714a8b31fa7730444547d0	100644	3916
+Tests/MarkdownTextTests/ViewImageConfig.swift	בדיקות	זהה למקור	8dfc26548644772986d47d422f71aa526bdf70a2	100644	1992
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPadPro11-light-US-en.png	בדיקות	זהה למקור	4c06bdcef12ff49ca1b64e5085763d5fc566c160	100755	219689
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	9b917e2d143e586ada2f33ec008ddac587d0cefb	100755	220456
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPhone16-dark-US-en.png	בדיקות	זהה למקור	82e71ef037eb81593f0526b897194aa5019500d8	100755	103011
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPhone16-light-US-en.png	בדיקות	זהה למקור	700d0e5988510e8636181e864c4eb26c87044029	100755	102711
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.macOS-standard-dark.png	בדיקות	זהה למקור	1318e4a1db1aa2e267fa6f84e52cec8c00522333	100644	51831
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.macOS-standard-light.png	בדיקות	זהה למקור	3cb76805b96689d3df21827add6f369ab3e6fb79	100644	51044
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPadPro11-light-US-en.png	בדיקות	זהה למקור	be1cbfd51c7055f470d1a6dc5d481f165a197ab6	100755	198051
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	1b255264e047618044b7a1604a8bc39da77eeb1f	100755	195994
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPhone16-dark-US-en.png	בדיקות	זהה למקור	8758dda76407c7e2f391f88c86719bf7501afa17	100755	79829
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPhone16-light-US-en.png	בדיקות	זהה למקור	6ad585c6339e83727aa65700db88f676d75bbe62	100755	79634
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.macOS-standard-dark.png	בדיקות	זהה למקור	f35a66ec2de518ff8a4cce8fb9d5efaca5c8cb22	100644	22394
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.macOS-standard-light.png	בדיקות	זהה למקור	d5f5689b23042d50c3d8bd0090cefeb4f429e6a5	100644	22151
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPadPro11-light-US-en.png	בדיקות	זהה למקור	673b64be60d87e301010db42676d1d5a79aace21	100755	195675
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	0eea2f3ff901cbe813f7691b6ef8cb85b4407ee7	100755	193285
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPhone16-dark-US-en.png	בדיקות	זהה למקור	ed39d057f6a09694d2b32a6cc4549cd3cbc58f76	100755	77134
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPhone16-light-US-en.png	בדיקות	זהה למקור	1129eda190be9e1d5614a5dc12c73bd68cad9fda	100755	76892
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.macOS-standard-dark.png	בדיקות	זהה למקור	5f55ad4815b9f1cb57eebd0ac7f129b8560bad7b	100644	21369
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.macOS-standard-light.png	בדיקות	זהה למקור	f34ee400bf7f59a572ad1b1d65408793866b62ff	100644	21142
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPadPro11-light-US-en.png	בדיקות	זהה למקור	e8008c3a2d37838b2c1f24c9ba0c2d4f773949c3	100755	201250
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	157c2c780ec459e18c4c925e5267dec9a6d311d4	100755	199350
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPhone16-dark-US-en.png	בדיקות	זהה למקור	0e26e0c1c537e219318c748592b61ff63867df9b	100755	82855
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPhone16-light-US-en.png	בדיקות	זהה למקור	ab1ec575c8e234b46ee30580c1935d7689913a1d	100755	82603
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.macOS-standard-dark.png	בדיקות	זהה למקור	b4b0fa23a418fe8bd4170bd1b147d0d374e6a810	100644	25546
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.macOS-standard-light.png	בדיקות	זהה למקור	d35845a0e2381964af8fbe075a24287c53a72bc9	100644	25201
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPadPro11-light-US-en.png	בדיקות	זהה למקור	80711e948f7761555fc1482581376ea9de7687cd	100755	199796
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	3ae214fda10a4a933231f243c30b09920bfc4209	100755	197867
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPhone16-dark-US-en.png	בדיקות	זהה למקור	ed4d6403080ea97aff46c0f7f2f7410f6d7cb8cb	100755	81354
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPhone16-light-US-en.png	בדיקות	זהה למקור	68cb2bb8335f679248c974eedca13a89fddea615	100755	81295
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.macOS-standard-dark.png	בדיקות	זהה למקור	3ce85e7510aebab1724a020644841bc918a7cd0a	100644	23014
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.macOS-standard-light.png	בדיקות	זהה למקור	5713d2a3d22826223675681b66e4060a0343e104	100644	22679
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPadPro11-light-US-en.png	בדיקות	זהה למקור	015c139d5f73adcdbc6cfe7cacbaabe31a75a057	100755	192284
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	716f9a8cdcb5b29aae1e680d63ad07d86ff42c8a	100755	190324
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPhone16-dark-US-en.png	בדיקות	זהה למקור	52641d165e0316b9bc2cf2f4f28877e55601ba9c	100755	74088
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPhone16-light-US-en.png	בדיקות	זהה למקור	6f0403f137432ee0813f5f0fe804ea11d1a62fb4	100755	74026
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.macOS-standard-dark.png	בדיקות	זהה למקור	b63eba8009a75de16f3b56ca70589fdfed2b7b77	100644	19646
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.macOS-standard-light.png	בדיקות	זהה למקור	6f0d91c2e58ca22913ef695c2365dca1fc786290	100644	19514
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPadPro11-light-US-en.png	בדיקות	זהה למקור	de89b7c37c66b714f3a3ed4e084f7bbfb54e2907	100755	189898
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	4ce8d1e024d671af7566cf0b6ac2b509905c52ea	100755	187502
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPhone16-dark-US-en.png	בדיקות	זהה למקור	a0f0830bead934300a96069ded14ee90924fd115	100755	69852
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPhone16-light-US-en.png	בדיקות	זהה למקור	8af9ab89ab36350388f5d65d60b2eb7a3a0b4cea	100755	71663
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.macOS-standard-dark.png	בדיקות	זהה למקור	2f80593d393e9ca6c67842cda605509124822af4	100644	18535
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.macOS-standard-light.png	בדיקות	זהה למקור	bd02184f0fd2291ee2e8f6e46c2c5a72240bf3c9	100644	18409
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPadPro11-light-US-en.png	בדיקות	זהה למקור	f087b237ed120abebda33f709919dba3b641fb6b	100644	217687
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	a4b3094ea9096f27d903499f360ceee9de373a1e	100644	215691
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPhone16-dark-US-en.png	בדיקות	זהה למקור	c8be856e9777ade9786a23f45a498c8dfc6fc178	100644	105281
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPhone16-light-US-en.png	בדיקות	זהה למקור	ce8faed68d6c28f4def8c8d4c65921e3851c443c	100644	104849
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.macOS-standard-dark.png	בדיקות	זהה למקור	d1103fef77aada56b391a0ebb17a72216aef0a4b	100644	30528
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.macOS-standard-light.png	בדיקות	זהה למקור	14ea2cc8a7637961b9dc656c50550d3f843aa830	100644	29971
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPadPro11-light-US-en.png	בדיקות	זהה למקור	eadf0a5d46c199685de2ed5a1ed5930b17db4d75	100644	206244
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	a42755b5cf89441f5fe304d367e107e7d128d9fc	100644	201917
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPhone16-dark-US-en.png	בדיקות	זהה למקור	25cb339ac279dab9c8b167a1ea584bcd3f6c1c8c	100644	86471
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPhone16-light-US-en.png	בדיקות	זהה למקור	6124096bf81f3dace5b909a6fe03b7f180cc726a	100644	87406
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.macOS-standard-dark.png	בדיקות	זהה למקור	386fe4958fbbe1b1ea5e427e3cec929b7b0aeb95	100644	24317
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.macOS-standard-light.png	בדיקות	זהה למקור	8ebac357dec199dca3e6d06f2b803c3162772fee	100644	24644
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPadPro11-light-US-en.png	בדיקות	זהה למקור	73b78d1ebc93744fd4aea415a4bf6279f5641a7e	100755	207842
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	cdffc783fb33a7108d27f71399ea2566641c5d04	100755	205925
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPhone16-dark-US-en.png	בדיקות	זהה למקור	c5864843d3e93e7124c4058457afbf66ce366db9	100755	96306
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPhone16-light-US-en.png	בדיקות	זהה למקור	5ca041b12c32afda7e756d5d1279135ece8b4c57	100755	96034
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.macOS-standard-dark.png	בדיקות	זהה למקור	75adcd53ea2c84b72b714bb469791d6771a23f40	100644	27931
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.macOS-standard-light.png	בדיקות	זהה למקור	3582456100fb36b15884d8461dda02be5eef9012	100644	27848
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPadPro11-light-US-en.png	בדיקות	זהה למקור	bba891fa52c42652f91116496482ceb574e9a9b3	100755	309496
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	24baca3331bc56c7314444786f03e8ea8117aec7	100755	309949
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPhone16-dark-US-en.png	בדיקות	זהה למקור	db62ceb34171326ab39994cd8ec744440ac12129	100755	194689
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPhone16-light-US-en.png	בדיקות	זהה למקור	05548122a550c89788481512845df142e592feed	100755	194639
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.macOS-standard-dark.png	בדיקות	זהה למקור	3e3f39d8f426e688165980f0bc6273a86144efd0	100644	62054
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.macOS-standard-light.png	בדיקות	זהה למקור	6a46411f1072230a0317e7b16c7b84ca4cb9e48e	100644	60785
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPadPro11-light-US-en.png	בדיקות	זהה למקור	5cde944ed3e5773e75102a897533326543feb24e	100644	215025
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	cfa9ca6d1ffc8859681fd37bb8090bb7ba1143bc	100644	210531
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPhone16-dark-US-en.png	בדיקות	זהה למקור	b10daeb7e9c8abe73a9ff78271c40c44c66f1f30	100644	94897
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPhone16-light-US-en.png	בדיקות	זהה למקור	57e5e1d1286ae8a56817d398d60b2631fad28525	100644	94938
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.macOS-standard-dark.png	בדיקות	זהה למקור	725312c8a727dcbdeb0da7ed8c894e42e17e60d8	100644	27962
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.macOS-standard-light.png	בדיקות	זהה למקור	7a8f4126ac1e333e18cf450aa6d6301139afe239	100644	28749
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPadPro11-light-US-en.png	בדיקות	זהה למקור	0d77c88afb477095ca6b4b9149945f70a87b7172	100644	201125
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	b89cb4f169b55fb98120a5e2f091fa36841b86dc	100644	198044
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPhone16-dark-US-en.png	בדיקות	זהה למקור	fa6b9222c626a5f87da592fa5ba29fe2dfc27739	100644	81647
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPhone16-light-US-en.png	בדיקות	זהה למקור	087fc4298185c0b254f63df88e8023a083804495	100644	82018
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.macOS-standard-dark.png	בדיקות	זהה למקור	e96c29343dad4a72b9fbd80b7dd3dbda90fc6126	100644	21780
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.macOS-standard-light.png	בדיקות	זהה למקור	a4e5b145c3eb614075ac8c0674614eb4e3889c40	100644	22335
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPadPro11-light-US-en.png	בדיקות	זהה למקור	9edfa37405eede54922f20d5f5edde6affaeebfc	100755	242636
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	06fc32b93de805408a0e9e1e1a3f6372722eae6b	100755	242037
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPhone16-dark-US-en.png	בדיקות	זהה למקור	83f3091746f65a0f3dd207bd3181a32a72467fc3	100755	117253
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPhone16-light-US-en.png	בדיקות	זהה למקור	fdb2f09bb9773d86fe0fd2c6a983745e9a931dac	100755	116802
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.macOS-standard-dark.png	בדיקות	זהה למקור	bc2cf864ea20e17b74ef64a2a4b6a20ae0369d85	100644	36116
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.macOS-standard-light.png	בדיקות	זהה למקור	a57487c7145d500dfec3f753de726a60c42b296e	100644	34952
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPadPro11-light-US-en.png	בדיקות	זהה למקור	62ecf420496cfbf4abb7e2755c22109ddef5145b	100755	323458
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	e29534b9fdebfe7bb5a670d12b6b9afecccdc64d	100755	321287
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone15-dark-US-en.png	בדיקות	זהה למקור	f9253351e4c734b48f1ebed0b7e534d20ba11f6f	100644	214018
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone15-light-US-en.png	בדיקות	זהה למקור	bdd2edc92ee667b2102a9376d227b5f9022f8468	100644	214255
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone16-dark-US-en.png	בדיקות	זהה למקור	6bdaf157126126996783d124621a57632e47bcb8	100755	220560
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone16-light-US-en.png	בדיקות	זהה למקור	736f63a6b208eaaf1d93b571ec31c1c83e1e69d2	100755	220608
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.macOS-standard-dark.png	בדיקות	זהה למקור	115d6776f322c7e0c2c3edfe23ca9d3f78eee2a7	100644	72324
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.macOS-standard-light.png	בדיקות	זהה למקור	7d4ec2b81c4597d45e96d490da801ffe0c38de22	100644	69942
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPadPro11-light-US-en.png	בדיקות	זהה למקור	211c373b2b300244b2ab6ca8be72ed14437af867	100755	220138
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	86275ca9d91343e4c029d0b133e7fe23b1e0e668	100755	218151
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPhone16-dark-US-en.png	בדיקות	זהה למקור	850f824f0312bf57210af8bc93aefd9c5c7b0339	100755	99980
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPhone16-light-US-en.png	בדיקות	זהה למקור	507928bb8d5dc5866fa92d93567c81d0a6c30142	100755	99848
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.macOS-standard-dark.png	בדיקות	זהה למקור	597d6fe53d6fecb474107fb75e7222c605306c04	100644	31352
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.macOS-standard-light.png	בדיקות	זהה למקור	fb77cfc5cc023610443b64c0166e2998f41d4047	100644	30746
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPadPro11-light-US-en.png	בדיקות	זהה למקור	d029261e3a4077b2e472b751ee45a725256bb7f3	100644	238872
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	4845b4041c2b15efb56d3456ec005639a10d8977	100644	237114
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPhone16-dark-US-en.png	בדיקות	זהה למקור	cac9b44f74b16153a8e73a47d7d9b4c417f095fc	100644	115522
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPhone16-light-US-en.png	בדיקות	זהה למקור	e1865f268561741ed6dd31c0e8406a58ff2e77c6	100644	115618
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPadPro11-light-US-en.png	בדיקות	זהה למקור	9864d8e6e5e0887f42f1b7e382ad6cf2827c9ad4	100755	237717
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	245ffcd824c7507d779986ddfea29cc409438fee	100755	236209
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPhone16-dark-US-en.png	בדיקות	זהה למקור	02d12517629a8ea0e850ab78dde5ca402dd9ba94	100755	114089
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPhone16-light-US-en.png	בדיקות	זהה למקור	6895bfa93abec3392e94affbbc23c46572caef41	100755	112938
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.macOS-standard-dark.png	בדיקות	זהה למקור	5d725fe02cf0dbc3c324959d1ea71aa4f98305c4	100644	36617
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.macOS-standard-light.png	בדיקות	זהה למקור	fa6968549c9d43d3c6f12a558edd7543a69f7a62	100644	35921
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPadPro11-light-US-en.png	בדיקות	זהה למקור	7ce14fb8774556150e524b05c9b3da2ce6882c1b	100755	419980
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	52137381d76b6a053b223f9ce85f8c068f8966d5	100755	414383
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPhone16-dark-US-en.png	בדיקות	זהה למקור	8464ae9bed9f149d425b8785ed81bc4df7baf203	100755	361619
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPhone16-light-US-en.png	בדיקות	זהה למקור	87a5d27840f675a81f1fd41f78730015c7122050	100755	361322
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.macOS-standard-dark.png	בדיקות	זהה למקור	09b066cd3c5042eb372d018247db81cae7c88b3b	100644	114952
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.macOS-standard-light.png	בדיקות	זהה למקור	c9b8153dcf03a473ae307f76d1e0b39f32d091fc	100644	110819
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPadPro11-light-US-en.png	בדיקות	זהה למקור	73f10d683d1262069038d3d1ecfe5a4b2bc205de	100755	333028
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	01910abf50a9ca8c2a925332168900aee38361b1	100755	330818
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPhone16-dark-US-en.png	בדיקות	זהה למקור	89c737090a2aa0ee025dcc4cd74b6f655404c8eb	100755	207416
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPhone16-light-US-en.png	בדיקות	זהה למקור	bcaa12b483ec9c35fea5609e5431c5a5c028fa2d	100755	207293
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.macOS-standard-dark.png	בדיקות	זהה למקור	775b8ed610e3975b3da72716ba2252dcba792145	100644	70042
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.macOS-standard-light.png	בדיקות	זהה למקור	6b9228256863445498b54f6d62abc6f4f3bfa248	100644	67386
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_swiftUI.iPadPro11-light-US-en.png	בדיקות	זהה למקור	9724edddb8a18a93b82009d99fbe0b38948c7929	100644	251998
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_swiftUI.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	d490f79d1fbab29cb78f514aca27d89f473553c8	100644	247310
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPadPro11-light-US-en.png	בדיקות	זהה למקור	c103e19cdefd36a930a30b87691eaf10b0c2cc61	100755	272740
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	86d308d23f54c9b25ed1951ce872a250cfe9d77a	100755	268940
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPhone16-dark-US-en.png	בדיקות	זהה למקור	917b2c9c6a2a380d9b84397482cf48a3775804e2	100755	156509
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPhone16-light-US-en.png	בדיקות	זהה למקור	bb293f0c0d30f72ccb5bb0c9b9dd464c9bcae09b	100755	156094
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.macOS-standard-dark.png	בדיקות	זהה למקור	d0e1e3e19096b1a4fdcb5f1e50bd85fbd75ee4c6	100644	48200
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.macOS-standard-light.png	בדיקות	זהה למקור	975da80f3448f21642d256530a20176dbfed175c	100644	47057
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPadPro11-light-US-en.png	בדיקות	זהה למקור	28a64f77130660c02c12769bc194b64a3a7f71b0	100755	254251
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	7250befb611d3388f7dbf5aca51edc775321a466	100755	253999
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPhone16-dark-US-en.png	בדיקות	זהה למקור	59a066862cc28dce20fa3101ac75d12b84f12c4a	100755	140484
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPhone16-light-US-en.png	בדיקות	זהה למקור	b1fb2fb133042560788ff3f6ad53a7c5b32bf7bd	100755	140397
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.macOS-standard-dark.png	בדיקות	זהה למקור	37531240ca3ad821cbcabc9fd505821178cf3725	100644	44021
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.macOS-standard-light.png	בדיקות	זהה למקור	6f4d25e7e65301ce04c0e4277156d7e08170f693	100644	43196
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPadPro11-light-US-en.png	בדיקות	זהה למקור	a307254f1bc96e893ca4da3815ffd40a4fc8a227	100644	213097
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	ba4e253358a6b4bf0f5acd5a073ee39ef7940dc7	100644	210424
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPhone16-dark-US-en.png	בדיקות	זהה למקור	1c1fe6140c3246b6e2f00740b27eb65455dab178	100644	93519
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPhone16-light-US-en.png	בדיקות	זהה למקור	f862daf57ab752d237d4c22610a9c7652bea1a1e	100644	93767
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.macOS-standard-dark.png	בדיקות	זהה למקור	08f4cd9104a39c383cb7215010e6c0a18624ab71	100644	26909
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.macOS-standard-light.png	בדיקות	זהה למקור	ca95db90a2ebb4fecc04c710b41c261e5dbe9aee	100644	27446
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPadPro11-light-US-en.png	בדיקות	זהה למקור	8c595b2a18748f2ab796421a25fa74ce61452e1e	100755	367441
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	bd36d5ab8eec4e80817fab61aec0e490677e3bd8	100755	313319
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPhone16-dark-US-en.png	בדיקות	זהה למקור	02a7d12b501c9cc48cdb9a3eef7a2a206dc3cb1a	100755	194259
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPhone16-light-US-en.png	בדיקות	זהה למקור	8a33aa8e285068bdcd228ad1f1e9f98a51e3b03c	100755	193614
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPadPro11-light-US-en.png	בדיקות	זהה למקור	1114729e89c80b7f66f31e9ecee649ce6b972585	100755	236679
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	7fff00dab4facf1f952ba0e49a839ad66d8407b0	100755	235417
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPhone16-dark-US-en.png	בדיקות	זהה למקור	3e8eaaa8274280e865a58790566213e35bf14263	100755	114706
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPhone16-light-US-en.png	בדיקות	זהה למקור	e3f9f6b11fc85f53fa571ff3e5d5c06901e1e8a9	100755	112931
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.macOS-standard-dark.png	בדיקות	זהה למקור	e28932c17b234160c0ad9a34353ac2315c84cc51	100644	36103
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.macOS-standard-light.png	בדיקות	זהה למקור	e954cf8b0aac38d7ff92f152b8fdfd060be18332	100644	36287
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPadPro11-light-US-en.png	בדיקות	זהה למקור	7cd7057c3720b8b35fdb587b96aff81d279a531e	100755	219744
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	a0309a2dc5270cd10d5b47db01702ca62245d485	100755	218893
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPhone16-dark-US-en.png	בדיקות	זהה למקור	033289b539fe6f73c81ac83b4205982dcc5ba45a	100755	102542
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPhone16-light-US-en.png	בדיקות	זהה למקור	fb8baa90dcb15011e01d866acbe7c1bee10cd6fd	100755	101310
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPadPro11-light-US-en.png	בדיקות	זהה למקור	0f07654883a4782979fc6a688bdec1b8ea43d4bb	100755	212359
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	eaa2205cf1ee35047c92e8f275306825811e32a5	100755	211119
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPhone16-dark-US-en.png	בדיקות	זהה למקור	8da84cda471a67b7422d942b05a9af6747c68ccc	100755	94123
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPhone16-light-US-en.png	בדיקות	זהה למקור	fb027c7f7497287e54c2e598edc2644751696fdd	100755	93622
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPadPro11-light-US-en.png	בדיקות	זהה למקור	abccbd81fbc56526124f7e4f532af788bafe4639	100755	269366
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	c79b032d5db249bce3a5b9db110c2b93c3ec960a	100755	269423
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPhone16-dark-US-en.png	בדיקות	זהה למקור	6ed6a0e881ae33040d659fd795a8276afa2d10ee	100755	146740
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPhone16-light-US-en.png	בדיקות	זהה למקור	7b304c1f369c4cb00383f572f08e61a27f660af4	100755	145785
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPadPro11-light-US-en.png	בדיקות	זהה למקור	2fe5da3a4cf2cb2eb8dd48e90d21c5ca9f8f88b5	100755	221679
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	bba0b24c05b1920b63dc70221c1924b1e9bdca91	100755	220034
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPhone16-dark-US-en.png	בדיקות	זהה למקור	a0a900837073775ede321183c896cb3880eff2b5	100755	100988
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPhone16-light-US-en.png	בדיקות	זהה למקור	494693995f05adb4c0afff697796d446fa63533d	100755	101848
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPadPro11-light-US-en.png	בדיקות	זהה למקור	49226022815d5cd3f4b6ff51f3abb337f013377a	100755	199731
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	5d3b20cf11c6779582bd3f1bae4d962401e61d57	100755	197696
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPhone16-dark-US-en.png	בדיקות	זהה למקור	deec66a08eb4f646922be0921291d097bc81acc2	100755	81063
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPhone16-light-US-en.png	בדיקות	זהה למקור	458f035376e8c313bee13b9a8cb423b05aed13c8	100755	80881
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.macOS-standard-dark.png	בדיקות	זהה למקור	55717e2ba7feb3007a05937cde28bc3ad8f42463	100644	21480
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.macOS-standard-light.png	בדיקות	זהה למקור	9367e173bb409d7c4a49d3e4635ed9c602b61bb0	100644	21042
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPadPro11-light-US-en.png	בדיקות	זהה למקור	bbfb8d4326baf88fd8eed095baefe0a651e7fc08	100755	252159
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	7c86d2ee8209ef074c25a2d0028e0dd79615456c	100755	251459
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPhone16-dark-US-en.png	בדיקות	זהה למקור	3d9ac056857e110212355e2cc33faa6d81549593	100755	111253
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPhone16-light-US-en.png	בדיקות	זהה למקור	86ce37933faf3cd457dce97eaf7cb19e3c48d4f5	100755	111130
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPadPro11-light-US-en.png	בדיקות	זהה למקור	af5f76757c4e1814597221c3aee6bd3598308d4f	100755	266929
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	4a0e92990837b7ec22e2ba3e7f3dadaddb5c8f13	100755	268404
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPhone16-dark-US-en.png	בדיקות	זהה למקור	59875a2138c7a28204f681d682356c687f3407bc	100755	115515
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPhone16-light-US-en.png	בדיקות	זהה למקור	007671d6dac9129943efc0dd3d98d8ce885e09ad	100755	115408
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPadPro11-light-US-en.png	בדיקות	זהה למקור	1f61fa0bbc05bd8bddb6d674908623862c68b6de	100755	309420
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	1acd9c2e4f0a5f1e7e298550a2f9bf222c2847bc	100755	311273
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPhone16-dark-US-en.png	בדיקות	זהה למקור	4997ae5287fcf7f3751623d7793b799194d50be7	100755	154718
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPhone16-light-US-en.png	בדיקות	זהה למקור	38cd6b18bad027b335fd1e32e9fba213c4213460	100755	154353
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPadPro11-light-US-en.png	בדיקות	זהה למקור	388ab891563d80011aa6db137bc0c65f65b8538e	100755	293626
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	926602e4c57f313a4155ac1318006801a4b96013	100755	295767
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPhone16-dark-US-en.png	בדיקות	זהה למקור	d73fe64ffb65fe64bb2d1e55c62f502b8768c9f8	100755	135499
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPhone16-light-US-en.png	בדיקות	זהה למקור	f3e5a456763100cebdff94a5635d364a4452b5fa	100755	135314
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPadPro11-light-US-en.png	בדיקות	זהה למקור	31c47e148fea8c7f23ab31fa390be686bab392c7	100644	244738
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	66992a0366660c5b320faa10144de4d0e72586e7	100644	242567
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPhone16-dark-US-en.png	בדיקות	זהה למקור	b7285061e5bc7e01a851a7319fbc3c93f4e744d0	100644	130830
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPhone16-light-US-en.png	בדיקות	זהה למקור	04c4ae1b41c3ecd049b9417dc654bc2f34580f46	100644	130656
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.macOS-standard-dark.png	בדיקות	זהה למקור	92f101fd315a8661eb1c134694bb3f241451e6e2	100644	39226
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.macOS-standard-light.png	בדיקות	זהה למקור	1c23f7f40ca54ea67f8aea18e87d672bae8a1854	100644	38070
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPadPro11-light-US-en.png	בדיקות	זהה למקור	e52db83c2040096fa0ae561fd764814b0bae55eb	100644	223888
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	9a6a0930f1ebfd7e302433a1893cd1896283c595	100644	222661
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPhone16-dark-US-en.png	בדיקות	זהה למקור	6f9c96c54d68ec9a56f359ff3c488b89b45468d7	100644	109521
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPhone16-light-US-en.png	בדיקות	זהה למקור	becbd51dab7b2388bbdde02371d6c9701bb92802	100644	109491
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.macOS-standard-dark.png	בדיקות	זהה למקור	9914953d9b2406e8e98ed28d99295fbea3bacc95	100644	32823
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.macOS-standard-light.png	בדיקות	זהה למקור	5f02daf2002d69bf827a1db4177d5151612fee0f	100644	32055
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPadPro11-light-US-en.png	בדיקות	זהה למקור	2fc6f9499c800282286c9b8db203943160d46201	100755	212685
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	388215278e337353546a23de74c9de862c0cdfd3	100755	210802
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPhone16-dark-US-en.png	בדיקות	זהה למקור	b70dd138e9553390b55ecaf7c210dbe54728244d	100755	99688
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPhone16-light-US-en.png	בדיקות	זהה למקור	a026fec4b918fc877044d14a0186d7701dbe0df2	100755	98282
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.macOS-standard-dark.png	בדיקות	זהה למקור	43707594a22cba59a12a94274c3b46c15ae57089	100644	28368
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.macOS-standard-light.png	בדיקות	זהה למקור	5256620454c0254aeee8835c81d69824e01c850f	100644	27673
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPadPro11-light-US-en.png	בדיקות	זהה למקור	58d4227624ec1b0e5d4d12f7af6064b8a24f7d58	100755	203149
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPadPro11Landscape-dark-US-en.png	בדיקות	זהה למקור	32b3cf5eb4e0626e1072c5a7674ab0a1685e90f1	100755	199660
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPhone16-dark-US-en.png	בדיקות	זהה למקור	fe0fbcd7eb78ce538c05c03c1b003f998b42e6e0	100755	84308
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPhone16-light-US-en.png	בדיקות	זהה למקור	a543ad0687b480c00a42970d81e9d25581f853f7	100755	84103
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.macOS-standard-dark.png	בדיקות	זהה למקור	761896e1412575bfbde44f8708cbd2d3c6b3d82d	100644	23938
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.macOS-standard-light.png	בדיקות	זהה למקור	4294629ae3f995720b575a3f5d3fe548452e8b5c	100644	23410
+Tests/Portable/CrossBlockSelectionMain.swift	בדיקות	ללא התאמה במקור	b9a5fb7fe737b0129f131f7621053cda6ffbd26a	100644	5584
+docs/hanlin-citations-20261117.json	תיעוד וראיות	ללא התאמה במקור	0957cce88178f0f0424aac865f2407533872f5aa	100644	1258
+scripts/default-ios-destination.sh	בנייה וכלים	זהה למקור	efbf4f8f5b2422b845b808c4f7b1f570633fdb8c	100755	1074
+scripts/dev-setup.sh	בנייה וכלים	זהה למקור	4717a2079f42a790a51d65e59f41dd784e1372c4	100755	7192
+scripts/verify-native-text-edit-plan.swift	בנייה וכלים	ללא התאמה במקור	8acddb06091ce5da80c1d72734a85355a4615fda	100644	3627

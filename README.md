@@ -325,3 +325,6 @@ Please follow the responsible-disclosure process described in
 SwiftStreamingMarkdown is released under the [MIT License](LICENSE). Dependencies
 are declared in [`Package.swift`](Package.swift); each upstream ships its own
 license terms via Swift Package Manager.
+
+
+[מפת הקוד · Project code atlas](CODE_ATLAS.md)
