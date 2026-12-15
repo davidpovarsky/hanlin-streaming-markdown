@@ -13,6 +13,12 @@ public struct MarkdownSelectionHighlight: Hashable, Sendable {
     self.renderedText = renderedText
     self.range = range
   }
+
+  // Swift String equality can hide changes to the UTF-16 offsets used by NSRange.
+  public static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.sourceBlockID == rhs.sourceBlockID && lhs.range == rhs.range
+      && lhs.renderedText.utf16.elementsEqual(rhs.renderedText.utf16)
+  }
 }
 
 #if canImport(UIKit)
@@ -26,22 +32,23 @@ extension MarkdownSelectionHighlight {
             range.length <= contents.length - range.location else { return }
       contents.addAttribute(.backgroundColor, value: UIColor.systemYellow.withAlphaComponent(0.3), range: range)
     }
-    if highlight.sourceBlockID == sourceBlockID, highlight.renderedText == contents.string {
+    if highlight.sourceBlockID == sourceBlockID, highlight.renderedText.utf16.elementsEqual(contents.string.utf16) {
       mark(highlight.range)
       return
     }
     // Resolve old paragraph bookmarks and new document-wide quotes against
     // exact immutable source spans. Repeated words never guess an occurrence.
     let key = MarkdownSelectionDocument.sourceBlockKey
+    let matchesDocument = highlight.sourceBlockID == MarkdownSelectionDocument.documentID
+      && document.map { $0.string.utf16.elementsEqual(highlight.renderedText.utf16) } == true
     contents.enumerateAttribute(key, in: NSRange(location: 0, length: contents.length)) { value, local, _ in
       guard let id = value as? String else { return }
       let text = contents.attributedSubstring(from: local).string
-      if id == highlight.sourceBlockID, text == highlight.renderedText {
+      if id == highlight.sourceBlockID, text.utf16.elementsEqual(highlight.renderedText.utf16) {
         mark(NSRange(location: local.location + highlight.range.location, length: highlight.range.length))
-      } else if highlight.sourceBlockID == MarkdownSelectionDocument.documentID,
-                let document, document.string == highlight.renderedText {
+      } else if matchesDocument, let document {
         document.enumerateAttribute(key, in: NSRange(location: 0, length: document.length)) { sourceID, source, _ in
-          guard sourceID as? String == id, document.attributedSubstring(from: source).string == text else { return }
+          guard sourceID as? String == id, document.attributedSubstring(from: source).string.utf16.elementsEqual(text.utf16) else { return }
           let overlap = NSIntersectionRange(source, highlight.range)
           if overlap.length > 0 {
             mark(NSRange(location: local.location + overlap.location - source.location, length: overlap.length))

@@ -65,6 +65,34 @@ final class ContinuousDocumentSelectionTests: XCTestCase {
                    config.codeBlockConfig.codeTextFonts.normal.fontName)
   }
 
+  func testHighlightRequiresIdenticalUTF16AcrossAllReplayPaths() {
+    let original = "é 👩🏽‍💻"
+    let changed = "e\u{301} 👩🏽‍💻"
+    let range = (original as NSString).range(of: "👩🏽‍💻")
+    let block = "paragraph"
+    let document = MarkdownSelectionDocument.documentID
+    let attributes = [MarkdownSelectionDocument.sourceBlockKey: block]
+    let saved = MarkdownSelectionHighlight(sourceBlockID: block, renderedText: original, range: range)
+    XCTAssertEqual(original, changed)
+    XCTAssertNotEqual(saved, MarkdownSelectionHighlight(sourceBlockID: block, renderedText: changed, range: range))
+
+    func check(_ id: String, _ group: String, _ live: String, _ full: String?, expected: Bool) {
+      let contents = NSMutableAttributedString(string: live, attributes: attributes)
+      let snapshot = full.map { NSAttributedString(string: $0, attributes: attributes) }
+      let highlight = MarkdownSelectionHighlight(sourceBlockID: id, renderedText: original, range: range)
+      MarkdownSelectionHighlight.apply(highlight, to: contents, sourceBlockID: group, document: snapshot)
+      XCTAssertEqual(contents.attribute(.backgroundColor, at: range.location, effectiveRange: nil) != nil, expected)
+    }
+
+    check(block, block, changed, nil, expected: false)
+    check(block, "group", changed, nil, expected: false)
+    check(document, "group", changed, changed, expected: false)
+    check(document, "group", changed, original, expected: false)
+    check(block, block, original, nil, expected: true)
+    check(block, "group", original, nil, expected: true)
+    check(document, "group", original, original, expected: true)
+  }
+
   func testDocumentQuoteHighlightsEachExactVisibleSourceSpan() async throws {
     let document = await MarkdownParserImpl().parse(text: "Before\n\n```swift\nlet value = 42\n```\n\nAfter", config: config)
     guard case .paragraph(let id, let full)? = document.selectionDocument,
