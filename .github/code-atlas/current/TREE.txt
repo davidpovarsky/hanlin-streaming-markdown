@@ -1,0 +1,52 @@
+# hanlin-streaming-markdown · main · 20a6794a85 · 506 tracked paths (synced 2026-12-21)
+
+.agents/  (2)
+  .agents/skills/  (2)
+    .agents/skills/pr-writer/  (1)
+    .agents/skills/snapshot-tests/  (1)
+.claude/  (3)
+  .claude/hooks/  (1)
+.github/  (8)
+  .github/ISSUE_TEMPLATE/  (2)
+  .github/workflows/  (3)
+.gitignore
+.swiftlint.hanlin-upstream-baseline.json
+.swiftlint.hanlin.yml
+.swiftlint.yml
+.xcode-version
+AGENTS.md
+CLAUDE.md
+CODE_ATLAS.md
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+EVIDENCE_ARCHIVE.md
+Examples/  (48)
+  Examples/SwiftStreamingMarkdownSample/  (48)
+    Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/  (47)
+LICENSE
+ML231-LICENSE.txt
+Makefile
+Package.resolved
+Package.swift
+README.md
+SECURITY.md
+Sources/  (170)
+  Sources/MarkdownText/  (170)
+    Sources/MarkdownText/Block/  (10)
+    Sources/MarkdownText/Citation/  (3)
+    Sources/MarkdownText/ContextMenu/  (7)
+    Sources/MarkdownText/Inline/  (3)
+    Sources/MarkdownText/Models/  (19)
+    Sources/MarkdownText/Parser/  (13)
+    Sources/MarkdownText/Resources/  (55)
+    Sources/MarkdownText/Style/  (5)
+    Sources/MarkdownText/TextTransition/  (2)
+    Sources/MarkdownText/UI/  (32)
+    Sources/MarkdownText/Utilities/  (19)
+Tests/  (254)
+  Tests/MarkdownTextTests/  (253)
+    Tests/MarkdownTextTests/Resources/  (1)
+    Tests/MarkdownTextTests/SnapshotTestFoundation/  (4)
+    Tests/MarkdownTextTests/__Snapshots__/  (212)
+  Tests/Portable/  (1)
+scripts/  (3)

@@ -1,5 +1,56 @@
 # Markdown בהזרמה
 
+<!-- code-atlas-live-sync-20261221 -->
+## קטלוג חי לענף הנוכחי (`main`)
+
+- **מאגר:** `davidpovarsky/hanlin-streaming-markdown` · **ענף:** `main` · **בסיס מסונכרן:** `20a6794a8559` · **תאריך סנכרון:** `2026-12-21`
+- **סה״כ נתיבים במעקב (אחרי ניקיון):** `506` · **תיקיות קוד:** `25`
+- **קבצי הקטלוג החי:** [תיקיות מימוש](.github/code-atlas/current/MODULES.md) · [עץ מלא](.github/code-atlas/current/TREE.txt) · [מפתח נתיבים](.github/code-atlas/current/paths.tsv) · [הצהרות קוד](.github/code-atlas/current/symbols.tsv)
+- **כללי נקיות וראיות:** [`EVIDENCE_ARCHIVE.md`](EVIDENCE_ARCHIVE.md) · [`.github/workflows/evidence-hygiene-guard.yml`](.github/workflows/evidence-hygiene-guard.yml)
+
+### עץ ברמה העליונה (main)
+
+```text
+  .agents/  (2)
+  .claude/  (3)
+  .github/  (8)
+  .gitignore
+  .swiftlint.hanlin-upstream-baseline.json
+  .swiftlint.hanlin.yml
+  .swiftlint.yml
+  .xcode-version
+  AGENTS.md
+  CLAUDE.md
+  CODE_ATLAS.md
+  CODE_OF_CONDUCT.md
+  CONTRIBUTING.md
+  EVIDENCE_ARCHIVE.md
+  Examples/  (48)
+  LICENSE
+  ML231-LICENSE.txt
+  Makefile
+  Package.resolved
+  Package.swift
+  README.md
+  SECURITY.md
+  Sources/  (170)
+  Tests/  (254)
+  scripts/  (3)
+```
+
+### התפלגות נתיבים (main)
+
+| סוג משוער | כמות | דוגמאות |
+|---|---:|---|
+| בדיקות | 255 | `.agents/skills/snapshot-tests/SKILL.md` · `Tests/MarkdownTextTests/AttributeTypeSafetyTests.swift` |
+| משאבים ונכסים | 72 | `.claude/settings.json` · `.claude/skills` |
+| מימוש | 70 | `.claude/hooks/swiftlint-edited.sh` · `Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Demonstrations.swift` |
+| מסכים וממשק | 59 | `Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/DemonstrationView.swift` · `Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/DemonstrationViewModel.swift` |
+| מודלים וחוזים | 19 | `Sources/MarkdownText/Models/CodeBlockConfig.swift` · `Sources/MarkdownText/Models/ImageConfig+SourceResolution.swift` |
+| תיעוד | 17 | `.agents/skills/pr-writer/SKILL.md` · `AGENTS.md` |
+| בנייה וכלים | 14 | `.github/ISSUE_TEMPLATE/bug_report.yml` · `.github/ISSUE_TEMPLATE/config.yml` |
+<!-- /code-atlas-live-sync-20261221 -->
+
 [תיקיות מימוש](.github/code-atlas/MODULES.md) · [עץ מלא](.github/code-atlas/TREE.txt) · [מפתח נתיבים](.github/code-atlas/paths.tsv) · [הצהרות נבחרות](.github/code-atlas/symbols.tsv)
 
 **בחירת גרסה** · המדריך להלן מתייחס לענף ברירת המחדל `main`. לפני עריכה השוו את ענף העבודה ואת מזהה הגרסה. המפה מתעדת את מבנה הפרויקט ואינה מעניקה הרשאות כתיבה.
