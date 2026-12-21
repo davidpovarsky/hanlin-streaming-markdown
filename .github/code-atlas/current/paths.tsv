@@ -1,0 +1,504 @@
+path	size	category
+.agents/skills/pr-writer/SKILL.md	11456	תיעוד
+.agents/skills/snapshot-tests/SKILL.md	8874	בדיקות
+.claude/hooks/swiftlint-edited.sh	1070	מימוש
+.claude/settings.json	306	משאבים ונכסים
+.claude/skills	17	משאבים ונכסים
+.github/ISSUE_TEMPLATE/bug_report.yml	1039	בנייה וכלים
+.github/ISSUE_TEMPLATE/config.yml	27	בנייה וכלים
+.github/copilot-instructions.md	12	בנייה וכלים
+.github/dependabot.yml	196	בנייה וכלים
+.github/pull_request_template.md	516	בנייה וכלים
+.github/workflows/ci.yml	3994	בנייה וכלים
+.github/workflows/evidence-hygiene-guard.yml	3799	בנייה וכלים
+.github/workflows/record-macos-snapshots.yml	1736	בנייה וכלים
+.gitignore	602	משאבים ונכסים
+.swiftlint.yml	3017	בנייה וכלים
+.xcode-version	5	משאבים ונכסים
+AGENTS.md	12589	תיעוד
+CLAUDE.md	2916	תיעוד
+CODE_OF_CONDUCT.md	444	תיעוד
+CONTRIBUTING.md	3198	תיעוד
+EVIDENCE_ARCHIVE.md	1564	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/DemonstrationView.swift	4401	מסכים וממשק
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/DemonstrationViewModel.swift	6248	מסכים וממשק
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Demonstrations.swift	2282	מימוש
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Info.plist	1165	בנייה וכלים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LLMChatInteractor.swift	3910	מימוש
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LLMChatView.swift	3363	מסכים וממשק
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LLMChatViewModel.swift	1732	מסכים וממשק
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/LoggingMarkdownListener.swift	4727	מימוש
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/NavigationView.swift	2988	מסכים וממשק
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/AccentColor.colorset/Contents.json	329	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json	177	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Contents.json	63	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Images/Contents.json	119	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Images/mountain-lake.imageset/Contents.json	224	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/Images/mountain-lake.imageset/mountain-lake.svg	1208	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/Accent.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/AccentSoft.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/BoldEmphasis.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/CodeBackground.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/CodeForeground.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/CodeUnderline.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/Contents.json	119	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/MutedForeground.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/PageBackground.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/PageForeground.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/TableBorder.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Assets.xcassets/RobotoTheme/TableHeaderBackground.colorset/Contents.json	672	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/BundledImages/coastal-sunset.png	97197	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/images.md	1210	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/kitchen-sink.md	10008	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/math.md	1759	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/multi-paragraph.md	8667	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/roboto.md	2487	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fixtures/tables.md	935	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Bold.ttf	306940	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-BoldItalic.ttf	332160	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Italic.ttf	328640	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-LICENSE.txt	11357	תיעוד
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Medium.ttf	306536	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/Resources/Fonts/Roboto-Regular.ttf	305608	משאבים ונכסים
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/RobotoTheme.swift	5091	מימוש
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SampleMarkdownTheme.swift	8799	מימוש
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SampleSettings.swift	802	מימוש
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SettingsView.swift	1126	מסכים וממשק
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/StreamingControlPanelView.swift	8315	מסכים וממשק
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/StreamingSpeed.swift	772	מימוש
+Examples/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSample/SwiftStreamingMarkdownSampleApp.swift	466	מימוש
+Examples/SwiftStreamingMarkdownSample/project.yml	2184	בנייה וכלים
+LICENSE	1141	משאבים ונכסים
+ML231-LICENSE.txt	1070	תיעוד
+Makefile	2653	בנייה וכלים
+Package.resolved	2731	משאבים ונכסים
+Package.swift	1791	בנייה וכלים
+README.md	11711	תיעוד
+SECURITY.md	542	תיעוד
+Sources/MarkdownText/Block/BlockConvertible.swift	851	מימוש
+Sources/MarkdownText/Block/BlockQuote+.swift	1096	מימוש
+Sources/MarkdownText/Block/CodeBlock+.swift	583	מימוש
+Sources/MarkdownText/Block/Document+.swift	459	מימוש
+Sources/MarkdownText/Block/Heading+.swift	1389	מימוש
+Sources/MarkdownText/Block/OrderedList+.swift	768	מימוש
+Sources/MarkdownText/Block/Paragraph+.swift	3174	מימוש
+Sources/MarkdownText/Block/Table+.swift	1893	מימוש
+Sources/MarkdownText/Block/ThematicBreak+.swift	431	מימוש
+Sources/MarkdownText/Block/UnorderedList+.swift	1183	מימוש
+Sources/MarkdownText/Citation/CitationCoder.swift	3756	מימוש
+Sources/MarkdownText/Citation/InlineAttachmentData.swift	456	מימוש
+Sources/MarkdownText/Citation/InlineCitationAttachment.swift	6781	מימוש
+Sources/MarkdownText/ContextMenu/MarkdownDocumentSelection.swift	1445	מימוש
+Sources/MarkdownText/ContextMenu/MarkdownSelectionHighlight.swift	4518	מימוש
+Sources/MarkdownText/ContextMenu/MarkdownSelectionText.swift	1552	מימוש
+Sources/MarkdownText/ContextMenu/MarkdownTextSelection.swift	3067	מימוש
+Sources/MarkdownText/ContextMenu/TextContextMenu.swift	2999	מימוש
+Sources/MarkdownText/ContextMenu/TextContextMenuGroup.swift	1641	מימוש
+Sources/MarkdownText/ContextMenu/TextContextMenuItem.swift	1449	מימוש
+Sources/MarkdownText/Inline/InlineConvertible.swift	1125	מימוש
+Sources/MarkdownText/Inline/Markdown+InlineConvertible.swift	8344	מימוש
+Sources/MarkdownText/Inline/Markup+.swift	343	מימוש
+Sources/MarkdownText/MarkdownView.swift	4556	מסכים וממשק
+Sources/MarkdownText/Models/CodeBlockConfig.swift	7107	מודלים וחוזים
+Sources/MarkdownText/Models/ImageConfig+SourceResolution.swift	2967	מודלים וחוזים
+Sources/MarkdownText/Models/ImageConfig.swift	3261	מודלים וחוזים
+Sources/MarkdownText/Models/ImageData.swift	2625	מודלים וחוזים
+Sources/MarkdownText/Models/LatexAttachmentData.swift	322	מודלים וחוזים
+Sources/MarkdownText/Models/ListItem+.swift	509	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownCodeBlock.swift	2065	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownDocumentPart.swift	1398	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownImage.swift	1110	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownRenderConfig+Builders.swift	10310	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownRenderConfig.swift	15098	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownRenderable+Namespace.swift	1666	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownRenderable.swift	3159	מודלים וחוזים
+Sources/MarkdownText/Models/MarkdownSelectionDocument.swift	8092	מודלים וחוזים
+Sources/MarkdownText/Models/Markup+ID.swift	520	מודלים וחוזים
+Sources/MarkdownText/Models/NativeTextEditPlan.swift	2269	מודלים וחוזים
+Sources/MarkdownText/Models/RenderableDocument+CodeFences.swift	2278	מודלים וחוזים
+Sources/MarkdownText/Models/RenderableDocument.swift	6116	מודלים וחוזים
+Sources/MarkdownText/Models/TextSelectionConfig.swift	2065	מודלים וחוזים
+Sources/MarkdownText/Parser/LaTexPreProcessor.swift	10560	מימוש
+Sources/MarkdownText/Parser/MarkdownDocumentParser.swift	1973	מימוש
+Sources/MarkdownText/Parser/MarkdownParseOption.swift	2254	מימוש
+Sources/MarkdownText/Parser/MarkdownParseResult.swift	853	מימוש
+Sources/MarkdownText/Parser/MarkdownParser.swift	1604	מימוש
+Sources/MarkdownText/Parser/MarkdownParserImpl.swift	1824	מימוש
+Sources/MarkdownText/Parser/Rewriters/ImageBlockRewriter.swift	1898	מימוש
+Sources/MarkdownText/Parser/Rewriters/PartialEmphasisRewriter.swift	5337	מימוש
+Sources/MarkdownText/Parser/Rewriters/PartialTableRewriter.swift	671	מימוש
+Sources/MarkdownText/Parser/Scanners/MarkupPostParsingRewriter.swift	1753	מימוש
+Sources/MarkdownText/Parser/Scanners/MarkupScanner.swift	463	מימוש
+Sources/MarkdownText/Parser/Scanners/PartialEmphasisScanner.swift	1381	מימוש
+Sources/MarkdownText/Parser/Scanners/PartialTableScanner.swift	1763	מימוש
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Contents.json	119	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Contents.json	119	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Static/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Static/Stone/350.colorset/Contents.json	264	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Static/Stone/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Accent/600.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Accent/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Page/Chat/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Page/Chat/flat.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Background/Page/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Foreground/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Foreground/pressed.colorset/Contents.json	626	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Button/Foreground/rest.colorset/Contents.json	626	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Background/750.colorset/Contents.json	626	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Background/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Foreground/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Foreground/functionparameter.colorset/Contents.json	626	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/CodeBlock/Foreground/header.colorset/Contents.json	626	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Table/Background/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Table/Background/header.colorset/Contents.json	626	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Component/Table/Contents.json	135	מסכים וממשק
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/450.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/550.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/650.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/750.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/800.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Foreground/Primary/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Overlay/Black/5.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Overlay/Black/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Overlay/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Default/250.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Default/300.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Default/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Muted/300.colorset/Contents.json	626	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Colors/Copilot/Theme/Stroke/Muted/Contents.json	135	משאבים ונכסים
+Sources/MarkdownText/Resources/Assets.xcassets/Contents.json	63	משאבים ונכסים
+Sources/MarkdownText/Resources/Localizable.xcstrings	51044	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/Contents.json	63	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/Copy.imageset/Contents.json	223	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/Copy.imageset/Copy.svg	526	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/CopyFilled.imageset/Contents.json	229	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/CopyFilled.imageset/CopyFilled.svg	407	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/Contents.json	394	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/copy_icon_14.png	361	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/copy_icon_14@2x.png	509	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/copyIcon14.imageset/copy_icon_14@3x.png	636	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/downloadArrow.imageset/Contents.json	232	משאבים ונכסים
+Sources/MarkdownText/Resources/Media.xcassets/downloadArrow.imageset/downloadArrow.svg	894	משאבים ונכסים
+Sources/MarkdownText/StreamedMarkdownView.swift	2996	מסכים וממשק
+Sources/MarkdownText/Style/Color+Dynamic.swift	1071	מימוש
+Sources/MarkdownText/Style/Colors+Static.swift	359	מימוש
+Sources/MarkdownText/Style/Colors+Theme.swift	2595	מימוש
+Sources/MarkdownText/Style/TextFonts.swift	2685	מימוש
+Sources/MarkdownText/Style/Typography.swift	6860	מימוש
+Sources/MarkdownText/TextTransition/FadeInTextTransition.swift	5051	מימוש
+Sources/MarkdownText/TextTransition/FadeInTextTransitionViewModifier.swift	2152	מסכים וממשק
+Sources/MarkdownText/UI/BlockMathView.swift	2400	מסכים וממשק
+Sources/MarkdownText/UI/BlockQuoteView.swift	2023	מסכים וממשק
+Sources/MarkdownText/UI/BlockView.swift	3142	מסכים וממשק
+Sources/MarkdownText/UI/CodeBlockView.swift	6728	מסכים וממשק
+Sources/MarkdownText/UI/DocumentView.swift	4476	מסכים וממשק
+Sources/MarkdownText/UI/EdgeBorder.swift	1011	מסכים וממשק
+Sources/MarkdownText/UI/HighlightTaskManager.swift	3047	מסכים וממשק
+Sources/MarkdownText/UI/Images/BlockImageFailureView.swift	489	מסכים וממשק
+Sources/MarkdownText/UI/Images/BlockImageLoadingView.swift	495	מסכים וממשק
+Sources/MarkdownText/UI/Images/BlockImageView.swift	2739	מסכים וממשק
+Sources/MarkdownText/UI/Images/BundledResourceImage.swift	858	מסכים וממשק
+Sources/MarkdownText/UI/Images/ImageViewerView.swift	3425	מסכים וממשק
+Sources/MarkdownText/UI/Images/PinchZoomView.swift	7380	מסכים וממשק
+Sources/MarkdownText/UI/MarkdownEmbeddedBlockRenderer.swift	1977	מסכים וממשק
+Sources/MarkdownText/UI/MarkdownLiveParagraphRenderer.swift	902	מסכים וממשק
+Sources/MarkdownText/UI/OrderedListView.swift	3980	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/AppKit/ParagraphNSView.swift	14653	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/AppKit/ParagraphView+macOS.swift	3435	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/LatexViewProvider.swift	4327	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/MarkdownParagraphLayout.swift	4512	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/MarkdownWordAnimationStyle.swift	1050	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/ParagraphAnimation.swift	758	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/ParagraphViewCache.swift	1035	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/UIKit/MarkdownRichBlockAttachment.swift	16343	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/UIKit/MotionLabWordLayer.swift	2615	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/UIKit/ParagraphUIView.swift	32972	מסכים וממשק
+Sources/MarkdownText/UI/Paragraph/UIKit/ParagraphView+iOS.swift	8074	מסכים וממשק
+Sources/MarkdownText/UI/TableView.swift	23991	מסכים וממשק
+Sources/MarkdownText/UI/TextSelection/SelectableTextView.swift	3961	מסכים וממשק
+Sources/MarkdownText/UI/TextSelection/TextSelectionView.swift	2117	מסכים וממשק
+Sources/MarkdownText/UI/ThematicBreakView.swift	478	מסכים וממשק
+Sources/MarkdownText/UI/UnorderedListView.swift	4360	מסכים וממשק
+Sources/MarkdownText/Utilities/AppAppearance.swift	1417	מימוש
+Sources/MarkdownText/Utilities/Image+MDImage.swift	424	מימוש
+Sources/MarkdownText/Utilities/MDColor+Hex.swift	2299	מימוש
+Sources/MarkdownText/Utilities/MDColor.swift	945	מימוש
+Sources/MarkdownText/Utilities/MDEdgeInsets.swift	565	מימוש
+Sources/MarkdownText/Utilities/MDFont.swift	517	מימוש
+Sources/MarkdownText/Utilities/MDImage.swift	834	מימוש
+Sources/MarkdownText/Utilities/MDParagraphView.swift	555	מסכים וממשק
+Sources/MarkdownText/Utilities/MarkdownListener.swift	4166	מימוש
+Sources/MarkdownText/Utilities/MarkdownRenderRetention.swift	2753	מימוש
+Sources/MarkdownText/Utilities/NSAttributedString+.swift	1966	מימוש
+Sources/MarkdownText/Utilities/NSFont+LineHeight.swift	399	מימוש
+Sources/MarkdownText/Utilities/String+.swift	8108	מימוש
+Sources/MarkdownText/Utilities/String+BundledImage.swift	1722	מימוש
+Sources/MarkdownText/Utilities/TaskExtensions.swift	509	מימוש
+Sources/MarkdownText/Utilities/URL+MixedEncoding.swift	806	מימוש
+Sources/MarkdownText/Utilities/View+If.swift	374	מסכים וממשק
+Sources/MarkdownText/Utilities/View+TrackSize.swift	1038	מסכים וממשק
+Sources/MarkdownText/Utilities/WithLock.swift	953	מימוש
+Tests/MarkdownTextTests/AttributeTypeSafetyTests.swift	3598	בדיקות
+Tests/MarkdownTextTests/BlockQuoteViewSnapshotTests.swift	3197	בדיקות
+Tests/MarkdownTextTests/CitationIconTests.swift	3313	בדיקות
+Tests/MarkdownTextTests/CodeBlockConfigTests.swift	1544	בדיקות
+Tests/MarkdownTextTests/CodeBlockRendererTests.swift	4061	בדיקות
+Tests/MarkdownTextTests/ContinuousDocumentSelectionTests.swift	11056	בדיקות
+Tests/MarkdownTextTests/EscapedCurrencyReproductionTests.swift	601	בדיקות
+Tests/MarkdownTextTests/ExtractPlainTextTests.swift	3668	בדיקות
+Tests/MarkdownTextTests/HanlinSelectionTests.swift	3193	בדיקות
+Tests/MarkdownTextTests/ImageBlockRenderingTests.swift	7353	בדיקות
+Tests/MarkdownTextTests/ImageBlockRewriterTests.swift	2966	בדיקות
+Tests/MarkdownTextTests/ImageBlockSnapshotTests.swift	1529	בדיקות
+Tests/MarkdownTextTests/ImageConfigTests.swift	4069	בדיקות
+Tests/MarkdownTextTests/ImageTapTests.swift	4213	בדיקות
+Tests/MarkdownTextTests/LaTexPreProcessorTests.swift	11268	בדיקות
+Tests/MarkdownTextTests/LinkRenderingTests.swift	2793	בדיקות
+Tests/MarkdownTextTests/MarkdownDocumentBoundaryTests.swift	1453	בדיקות
+Tests/MarkdownTextTests/MarkdownParserTests.swift	1832	בדיקות
+Tests/MarkdownTextTests/MarkdownRenderRetentionTests.swift	2262	בדיקות
+Tests/MarkdownTextTests/MarkdownTextSnapshotTests.swift	11276	בדיקות
+Tests/MarkdownTextTests/MarkdownTextTests.swift	11210	בדיקות
+Tests/MarkdownTextTests/MotionLabWordProgressTests.swift	589	בדיקות
+Tests/MarkdownTextTests/OrderedListViewTests.swift	2238	בדיקות
+Tests/MarkdownTextTests/ParagraphLayoutDirectionTests.swift	8260	בדיקות
+Tests/MarkdownTextTests/ParagraphLinkHostTests.swift	2578	בדיקות
+Tests/MarkdownTextTests/ParagraphNSViewTests.swift	1833	בדיקות
+Tests/MarkdownTextTests/ParagraphQuotationDirectionTests.swift	12478	בדיקות
+Tests/MarkdownTextTests/ParagraphViewTests.swift	11895	בדיקות
+Tests/MarkdownTextTests/PartialMarkdownRewriterTests.swift	7488	בדיקות
+Tests/MarkdownTextTests/Resources/sample-landscape.png	1530	בדיקות
+Tests/MarkdownTextTests/RichBlockAttachmentRenderingTests.swift	41926	בדיקות
+Tests/MarkdownTextTests/SnapshotTestFoundation/CanvasView.swift	784	בדיקות
+Tests/MarkdownTextTests/SnapshotTestFoundation/IOSVariant.swift	5604	בדיקות
+Tests/MarkdownTextTests/SnapshotTestFoundation/MacVariant.swift	5489	בדיקות
+Tests/MarkdownTextTests/SnapshotTestFoundation/SnapshotTestCase.swift	2988	בדיקות
+Tests/MarkdownTextTests/TableViewSnapshotTests.swift	7380	בדיקות
+Tests/MarkdownTextTests/TableViewTests.swift	3487	בדיקות
+Tests/MarkdownTextTests/TaskListTests.swift	2452	בדיקות
+Tests/MarkdownTextTests/TypographyPropagationTests.swift	3073	בדיקות
+Tests/MarkdownTextTests/UnorderedListViewTests.swift	3916	בדיקות
+Tests/MarkdownTextTests/ViewImageConfig.swift	1992	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPadPro11-light-US-en.png	219689	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPadPro11Landscape-dark-US-en.png	220456	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPhone16-dark-US-en.png	103011	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.iPhone16-light-US-en.png	102711	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.macOS-standard-dark.png	51831	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_l2_l1_l2_l3_l2_l1_l0_quote.macOS-standard-light.png	51044	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPadPro11-light-US-en.png	198051	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPadPro11Landscape-dark-US-en.png	195994	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPhone16-dark-US-en.png	79829	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.iPhone16-light-US-en.png	79634	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.macOS-standard-dark.png	22394	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_l1_quote.macOS-standard-light.png	22151	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPadPro11-light-US-en.png	195675	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPadPro11Landscape-dark-US-en.png	193285	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPhone16-dark-US-en.png	77134	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.iPhone16-light-US-en.png	76892	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.macOS-standard-dark.png	21369	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l0_quote.macOS-standard-light.png	21142	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPadPro11-light-US-en.png	201250	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPadPro11Landscape-dark-US-en.png	199350	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPhone16-dark-US-en.png	82855	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.iPhone16-light-US-en.png	82603	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.macOS-standard-dark.png	25546	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l1_l0_quote.macOS-standard-light.png	25201	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPadPro11-light-US-en.png	199796	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPadPro11Landscape-dark-US-en.png	197867	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPhone16-dark-US-en.png	81354	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.iPhone16-light-US-en.png	81295	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.macOS-standard-dark.png	23014	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_l2_l3_quote.macOS-standard-light.png	22679	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPadPro11-light-US-en.png	192284	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPadPro11Landscape-dark-US-en.png	190324	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPhone16-dark-US-en.png	74088	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.iPhone16-light-US-en.png	74026	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.macOS-standard-dark.png	19646	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_l1_quote.macOS-standard-light.png	19514	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPadPro11-light-US-en.png	189898	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPadPro11Landscape-dark-US-en.png	187502	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPhone16-dark-US-en.png	69852	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.iPhone16-light-US-en.png	71663	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.macOS-standard-dark.png	18535	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/BlockQuoteViewSnapshotTests/test_l0_quote.macOS-standard-light.png	18409	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPadPro11-light-US-en.png	217687	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPadPro11Landscape-dark-US-en.png	215691	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPhone16-dark-US-en.png	105281	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.iPhone16-light-US-en.png	104849	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.macOS-standard-dark.png	30528	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/ImageBlockSnapshotTests/test_disallowed_remote_image_renders_failure_placeholder.macOS-standard-light.png	29971	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPadPro11-light-US-en.png	206244	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPadPro11Landscape-dark-US-en.png	201917	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPhone16-dark-US-en.png	86471	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.iPhone16-light-US-en.png	87406	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.macOS-standard-dark.png	24317	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testBlockLatexWithCustomColor.macOS-standard-light.png	24644	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPadPro11-light-US-en.png	207842	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPadPro11Landscape-dark-US-en.png	205925	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPhone16-dark-US-en.png	96306	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.iPhone16-light-US-en.png	96034	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.macOS-standard-dark.png	27931	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCitations.macOS-standard-light.png	27848	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPadPro11-light-US-en.png	309496	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPadPro11Landscape-dark-US-en.png	309949	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPhone16-dark-US-en.png	194689	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.iPhone16-light-US-en.png	194639	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.macOS-standard-dark.png	62054	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCompositeLatex.macOS-standard-light.png	60785	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPadPro11-light-US-en.png	215025	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPadPro11Landscape-dark-US-en.png	210531	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPhone16-dark-US-en.png	94897	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.iPhone16-light-US-en.png	94938	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.macOS-standard-dark.png	27962	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testCustomBlockSpacing.macOS-standard-light.png	28749	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPadPro11-light-US-en.png	201125	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPadPro11Landscape-dark-US-en.png	198044	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPhone16-dark-US-en.png	81647	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.iPhone16-light-US-en.png	82018	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.macOS-standard-dark.png	21780	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testInlineLatexWithCustomColor.macOS-standard-light.png	22335	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPadPro11-light-US-en.png	242636	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPadPro11Landscape-dark-US-en.png	242037	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPhone16-dark-US-en.png	117253	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.iPhone16-light-US-en.png	116802	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.macOS-standard-dark.png	36116	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexInTable.macOS-standard-light.png	34952	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPadPro11-light-US-en.png	323458	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPadPro11Landscape-dark-US-en.png	321287	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone15-dark-US-en.png	214018	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone15-light-US-en.png	214255	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone16-dark-US-en.png	220560	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.iPhone16-light-US-en.png	220608	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.macOS-standard-dark.png	72324	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithIndentation.macOS-standard-light.png	69942	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPadPro11-light-US-en.png	220138	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPadPro11Landscape-dark-US-en.png	218151	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPhone16-dark-US-en.png	99980	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.iPhone16-light-US-en.png	99848	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.macOS-standard-dark.png	31352	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithNewLines.macOS-standard-light.png	30746	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPadPro11-light-US-en.png	238872	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPadPro11Landscape-dark-US-en.png	237114	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPhone16-dark-US-en.png	115522	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbol.iPhone16-light-US-en.png	115618	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPadPro11-light-US-en.png	237717	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPadPro11Landscape-dark-US-en.png	236209	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPhone16-dark-US-en.png	114089	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.iPhone16-light-US-en.png	112938	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.macOS-standard-dark.png	36617	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testLatexWithSpecificSymbols.macOS-standard-light.png	35921	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPadPro11-light-US-en.png	419980	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPadPro11Landscape-dark-US-en.png	414383	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPhone16-dark-US-en.png	361619	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.iPhone16-light-US-en.png	361322	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.macOS-standard-dark.png	114952	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownLists_uikit.macOS-standard-light.png	110819	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPadPro11-light-US-en.png	333028	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPadPro11Landscape-dark-US-en.png	330818	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPhone16-dark-US-en.png	207416	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.iPhone16-light-US-en.png	207293	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.macOS-standard-dark.png	70042	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithComplexLatex.macOS-standard-light.png	67386	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_swiftUI.iPadPro11-light-US-en.png	251998	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_swiftUI.iPadPro11Landscape-dark-US-en.png	247310	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPadPro11-light-US-en.png	272740	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPadPro11Landscape-dark-US-en.png	268940	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPhone16-dark-US-en.png	156509	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.iPhone16-light-US-en.png	156094	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.macOS-standard-dark.png	48200	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithInlineLatex_uikit.macOS-standard-light.png	47057	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPadPro11-light-US-en.png	254251	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPadPro11Landscape-dark-US-en.png	253999	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPhone16-dark-US-en.png	140484	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.iPhone16-light-US-en.png	140397	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.macOS-standard-dark.png	44021	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMarkdownWithLatex.macOS-standard-light.png	43196	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPadPro11-light-US-en.png	213097	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPadPro11Landscape-dark-US-en.png	210424	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPhone16-dark-US-en.png	93519	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.iPhone16-light-US-en.png	93767	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.macOS-standard-dark.png	26909	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/MarkdownTextSnapshotTests/testMixedLatexWithCustomColor.macOS-standard-light.png	27446	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPadPro11-light-US-en.png	367441	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPadPro11Landscape-dark-US-en.png	313319	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPhone16-dark-US-en.png	194259	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListView.iPhone16-light-US-en.png	193614	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPadPro11-light-US-en.png	236679	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPadPro11Landscape-dark-US-en.png	235417	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPhone16-dark-US-en.png	114706	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.iPhone16-light-US-en.png	112931	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.macOS-standard-dark.png	36103	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/OrderedListViewTests/testOrderedListViewWithCitations.macOS-standard-light.png	36287	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPadPro11-light-US-en.png	219744	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPadPro11Landscape-dark-US-en.png	218893	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPhone16-dark-US-en.png	102542	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithAllContents.iPhone16-light-US-en.png	101310	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPadPro11-light-US-en.png	212359	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPadPro11Landscape-dark-US-en.png	211119	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPhone16-dark-US-en.png	94123	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithCitationAndText.iPhone16-light-US-en.png	93622	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPadPro11-light-US-en.png	269366	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPadPro11Landscape-dark-US-en.png	269423	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPhone16-dark-US-en.png	146740	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithLongTextAndCitations.iPhone16-light-US-en.png	145785	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPadPro11-light-US-en.png	221679	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPadPro11Landscape-dark-US-en.png	220034	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPhone16-dark-US-en.png	100988	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithMixedFormattingAndCitations.iPhone16-light-US-en.png	101848	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPadPro11-light-US-en.png	199731	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPadPro11Landscape-dark-US-en.png	197696	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPhone16-dark-US-en.png	81063	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.iPhone16-light-US-en.png	80881	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.macOS-standard-dark.png	21480	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewSnapshotTests/testTableCellWithOnlyCitation.macOS-standard-light.png	21042	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPadPro11-light-US-en.png	252159	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPadPro11Landscape-dark-US-en.png	251459	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPhone16-dark-US-en.png	111253	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableView.iPhone16-light-US-en.png	111130	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPadPro11-light-US-en.png	266929	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPadPro11Landscape-dark-US-en.png	268404	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPhone16-dark-US-en.png	115515	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewBoldText.iPhone16-light-US-en.png	115408	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPadPro11-light-US-en.png	309420	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPadPro11Landscape-dark-US-en.png	311273	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPhone16-dark-US-en.png	154718	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongText.iPhone16-light-US-en.png	154353	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPadPro11-light-US-en.png	293626	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPadPro11Landscape-dark-US-en.png	295767	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPhone16-dark-US-en.png	135499	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/TableViewTests/testTableViewLongTextWithCustomMaxWidth.iPhone16-light-US-en.png	135314	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPadPro11-light-US-en.png	244738	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPadPro11Landscape-dark-US-en.png	242567	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPhone16-dark-US-en.png	130830	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.iPhone16-light-US-en.png	130656	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.macOS-standard-dark.png	39226	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testNestedUnorderedListView.macOS-standard-light.png	38070	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPadPro11-light-US-en.png	223888	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPadPro11Landscape-dark-US-en.png	222661	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPhone16-dark-US-en.png	109521	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.iPhone16-light-US-en.png	109491	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.macOS-standard-dark.png	32823	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testTaskListView.macOS-standard-light.png	32055	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPadPro11-light-US-en.png	212685	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPadPro11Landscape-dark-US-en.png	210802	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPhone16-dark-US-en.png	99688	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.iPhone16-light-US-en.png	98282	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.macOS-standard-dark.png	28368	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListView.macOS-standard-light.png	27673	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPadPro11-light-US-en.png	203149	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPadPro11Landscape-dark-US-en.png	199660	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPhone16-dark-US-en.png	84308	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.iPhone16-light-US-en.png	84103	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.macOS-standard-dark.png	23938	בדיקות
+Tests/MarkdownTextTests/__Snapshots__/UnorderedListViewTests/testUnorderedListViewWithCitations.macOS-standard-light.png	23410	בדיקות
+Tests/Portable/CrossBlockSelectionMain.swift	5107	בדיקות
+scripts/default-ios-destination.sh	1074	מימוש
+scripts/dev-setup.sh	7192	מימוש
+scripts/verify-native-text-edit-plan.swift	3627	מימוש
