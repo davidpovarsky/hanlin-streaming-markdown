@@ -356,6 +356,86 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertFalse(provider.view === hosts[0])
   }
 
+  /// TextKit can release a view provider while its block stays on screen. The block
+  /// must still get the current renderer: the previous one stops answering, and a
+  /// diagram would then fall back to plain code.
+  func testShownBlockGetsNewRendererWithoutAProvider() async throws {
+    let document = await MarkdownParserImpl().parse(text: "```mermaid\nA-->B\n```", config: config)
+    guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
+      return XCTFail("Expected a continuous native document")
+    }
+    func environment(_ calls: AttachmentRendererCalls) -> EnvironmentValues {
+      var values = EnvironmentValues()
+      values.markdownConfig = config
+      values.markdownCodeBlockRenderer = { block in
+        calls.codeBlocks.append(block)
+        return AnyView(Color.clear.frame(height: 60))
+      }
+      return values
+    }
+    let first = AttachmentRendererCalls()
+    let second = AttachmentRendererCalls()
+    let view = ParagraphUIView(frame: CGRect(x: 0, y: 0, width: 640, height: 400), textContainer: nil)
+    view.setAttachmentEnvironment(environment(first))
+    defer { view.setAttachmentEnvironment(nil) }
+    view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
+    let attachment = try XCTUnwrap(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment)
+    let location = try XCTUnwrap(view.textLayoutManager?.textContentManager).documentRange.location
+    var host: MarkdownRichBlockHostView?
+    weak var released: NSTextAttachmentViewProvider?
+    autoreleasepool {
+      let provider = attachment.viewProvider(for: view, location: location, textContainer: view.textContainer)
+      released = provider
+      host = provider?.view as? MarkdownRichBlockHostView
+      _ = host?.fittingSize(width: 640)
+    }
+    XCTAssertNotNil(host)
+    XCTAssertNil(released, "This case needs a block without a provider")
+    XCTAssertFalse(first.codeBlocks.isEmpty)
+    view.setAttachmentEnvironment(environment(second))
+    _ = host?.fittingSize(width: 320)
+    XCTAssertFalse(second.codeBlocks.isEmpty, "The shown block kept a renderer that no longer answers")
+  }
+
+  /// The whole path of an answer: it grows, its fence closes, and the message is
+  /// evaluated again with a new renderer closure after the answer ends.
+  func testDiagramStaysADiagramAfterTheAnswerEnds() async throws {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 700, height: 1200))
+    let host = UIHostingController(rootView: AnyView(EmptyView()))
+    window.rootViewController = host
+    window.makeKeyAndVisible()
+    defer {
+      host.rootView = AnyView(EmptyView())
+      window.isHidden = true
+    }
+    let probe = WindowProbe()
+    func show(_ text: String, ended: Bool, pass: Int) async throws {
+      host.rootView = AnyView(
+        MarkdownView(text: text, config: config, retentionID: "diagram-end", retainsCompletedDocument: ended)
+          .markdownCodeBlockRenderer { block in
+            guard block.isFenceClosed == true else { return nil }
+            return AnyView(WindowProbeField(probe: probe).frame(height: 60 + CGFloat(pass % 2)))
+          }
+          .frame(width: 640))
+      for _ in 0..<6 {
+        host.view.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(25))
+      }
+    }
+    func diagrams(in view: UIView) -> Int {
+      (view is WindowProbeView ? 1 : 0) + view.subviews.reduce(0) { $0 + diagrams(in: $1) }
+    }
+    let steps = ["Intro", "Intro\n\n```mermaid\nA-->B", "Intro\n\n```mermaid\nA-->B\n```",
+                 "Intro\n\n```mermaid\nA-->B\n```\n\nAfter the diagram."]
+    for (pass, step) in steps.enumerated() { try await show(step, ended: false, pass: pass) }
+    XCTAssertEqual(diagrams(in: host.view), 1, "The diagram did not appear while the answer was written")
+    for pass in 0..<6 {
+      try await show(steps[3], ended: true, pass: pass)
+      XCTAssertEqual(diagrams(in: host.view), 1, "The diagram turned into code on pass \(pass)")
+    }
+  }
+
   @MainActor
   private final class WindowProbe {
     var windowChanges = 0
