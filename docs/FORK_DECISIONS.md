@@ -23,3 +23,11 @@ Each parse creates new attachments. `NativeTextEditPlan` compares them by conten
 the first one is not replaced on every update. Their `isEqual` stays as it is, because attributed
 strings share equal values and one attachment object must not stand at two places.
 Guard: `testCitationsAndFormulasStayInTheUnchangedPrefix`.
+
+## A block's view gets new settings from its attachment (2026-12-22)
+
+TextKit can release a view provider while the block stays on screen, so providers alone cannot
+deliver a new environment. The attachment owns the view and delivers it. Without this, a shown
+block keeps renderers that no longer answer after the message is evaluated again, and a diagram
+falls back to plain code. Guards: `testShownBlockGetsNewRendererWithoutAProvider`,
+`testDiagramStaysADiagramAfterTheAnswerEnds`.

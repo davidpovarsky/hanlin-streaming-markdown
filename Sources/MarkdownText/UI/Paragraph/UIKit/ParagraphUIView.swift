@@ -138,12 +138,13 @@ class ParagraphUIView: UITextView {
   func setAttachmentEnvironment(_ environment: EnvironmentValues?) {
     attachmentEnvironment = environment
     attachmentEnvironmentRevision &+= 1
-    if environment == nil {
-      attachmentsAreRetired = true
-      // A transient provider can retire before its document-owned host. Clear
-      // the attachments already owned by this text storage at final teardown.
+    if environment == nil { attachmentsAreRetired = true }
+    // A transient provider can retire before its document-owned host. Update or, at
+    // final teardown, clear the attachments already owned by this text storage.
+    if environment == nil || containsRichBlocks {
       textStorage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: textStorage.length)) { value, _, _ in
-        (value as? MarkdownRichBlockAttachment)?.clearHostedContent()
+        guard let attachment = value as? MarkdownRichBlockAttachment else { return }
+        if environment == nil { attachment.clearHostedContent() } else { attachment.refreshHostedContent() }
       }
     }
     for provider in attachmentProviders.allObjects { provider.refreshEnvironment() }

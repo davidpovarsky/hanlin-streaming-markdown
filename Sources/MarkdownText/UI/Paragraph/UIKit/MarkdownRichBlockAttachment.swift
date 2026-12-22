@@ -78,6 +78,14 @@ final class MarkdownRichBlockAttachment: NSTextAttachment {
     return host
   }
 
+  /// The attachment owns the view, so it also delivers a new environment to it. TextKit
+  /// can release the provider while the view stays on screen; without this the block
+  /// keeps renderers that no longer answer, and a diagram falls back to plain code.
+  @MainActor func refreshHostedContent() {
+    guard let owner, let retainedHost else { return }
+    retainedHost.show(block, in: owner)
+  }
+
   @MainActor func clearHostedContent() {
     guard isViewOwned else { return }
     retainedHost?.clear()
@@ -140,13 +148,8 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
     // A provider that TextKit has not released yet must not put its older block
     // back into a host that a later version of the block has taken over.
     guard let host, host.tenancy == hostTenancy else { return }
-    guard let owner, let environment = owner.attachmentEnvironment else { host.clear(); return }
-    // TextKit replaces providers often. Only a new block or environment needs a render.
-    guard !host.shows(block, environmentRevision: owner.attachmentEnvironmentRevision) else { return }
-    // Updating the configuration of the same content view preserves the hosted
-    // view's identity while refreshing actions, locale, RTL, theme and Dynamic Type.
-    host.update(block: block, environment: environment)
-    host.environmentRevision = owner.attachmentEnvironmentRevision
+    guard let owner else { host.clear(); return }
+    host.show(block, in: owner)
   }
 
   override func attachmentBounds(for attributes: [NSAttributedString.Key: Any],
@@ -306,7 +309,7 @@ final class MarkdownRichBlockHostView: UIView {
   private var measuredContentSize = CGSize.zero
   private let geometryObservers = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
   private var displayedBlock: MarkdownRenderable?
-  fileprivate var environmentRevision: UInt64?
+  private var environmentRevision: UInt64?
   /// Changes when a later version of the block takes over this view.
   fileprivate private(set) var tenancy: UInt64 = 0
 
@@ -315,8 +318,15 @@ final class MarkdownRichBlockHostView: UIView {
     geometryObservers.removeAllObjects()
   }
 
-  fileprivate func shows(_ block: MarkdownRenderable, environmentRevision: UInt64) -> Bool {
-    content != nil && self.environmentRevision == environmentRevision && displayedBlock == block
+  fileprivate func show(_ block: MarkdownRenderable, in owner: ParagraphUIView) {
+    guard let environment = owner.attachmentEnvironment else { clear(); return }
+    // TextKit replaces providers often. Only a new block or environment needs a render.
+    let revision = owner.attachmentEnvironmentRevision
+    guard content == nil || environmentRevision != revision || displayedBlock != block else { return }
+    // Updating the configuration of the same content view preserves the hosted
+    // view's identity while refreshing actions, locale, RTL, theme and Dynamic Type.
+    update(block: block, environment: environment)
+    environmentRevision = revision
   }
 
   fileprivate func observeGeometry(_ provider: MarkdownRichBlockViewProvider) {
