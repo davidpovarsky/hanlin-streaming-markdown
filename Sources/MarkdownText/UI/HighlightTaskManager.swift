@@ -19,8 +19,37 @@ actor HighlightTaskManager: ObservableObject {
   private static let sharedHighlight = Highlight()
 
   static func highlight(code: String, colors: HighlightColors) async -> AttributedString? {
-    guard let value = try? await sharedHighlight.attributedText(code, colors: colors) else { return nil }
-    return layoutPreservingHighlight(value, source: code)
+    // The HTML import behind this call runs the main run loop while it waits, and the
+    // screen updates inside it. Two at once nest, so take turns, and skip a block that
+    // changed or left the screen before its turn.
+    await turn.enter()
+    guard !Task.isCancelled else {
+      await turn.leave()
+      return nil
+    }
+    let value = try? await sharedHighlight.attributedText(code, colors: colors)
+    await turn.leave()
+    return value.map { layoutPreservingHighlight($0, source: code) }
+  }
+
+  private static let turn = Turn()
+
+  /// Admits one caller at a time, in order of arrival.
+  actor Turn {
+    private var isTaken = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func enter() async {
+      if !isTaken {
+        isTaken = true
+        return
+      }
+      await withCheckedContinuation { waiting.append($0) }
+    }
+
+    func leave() {
+      if waiting.isEmpty { isTaken = false } else { waiting.removeFirst().resume() }
+    }
   }
 
   /// HighlightSwift may trim whitespace and HTML import may supply layout

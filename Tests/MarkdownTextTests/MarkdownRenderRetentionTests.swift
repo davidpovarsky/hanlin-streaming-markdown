@@ -32,6 +32,29 @@ final class MarkdownRenderRetentionTests: XCTestCase {
     XCTAssertNotNil(MarkdownRenderRetention.documents.value(for: key))
   }
 
+  func testHighlightingRunsOneAtATime() async {
+    actor Counter {
+      var running = 0, highest = 0, finished = 0
+      func start() { running += 1; highest = max(highest, running) }
+      func stop() { running -= 1; finished += 1 }
+    }
+    let turn = HighlightTaskManager.Turn(), counter = Counter()
+    await withTaskGroup(of: Void.self) { group in
+      for _ in 0..<8 {
+        group.addTask {
+          await turn.enter()
+          await counter.start()
+          try? await Task.sleep(nanoseconds: 2_000_000)
+          await counter.stop()
+          await turn.leave()
+        }
+      }
+    }
+    let highest = await counter.highest, finished = await counter.finished
+    XCTAssertEqual(highest, 1)
+    XCTAssertEqual(finished, 8)
+  }
+
   func testHighlightPreservesAllOriginalCharacters() {
     let source = "\n  let example = 1\n\n"
     let result = HighlightTaskManager.layoutPreservingHighlight(AttributedString("let example = 1"), source: source)

@@ -22,6 +22,10 @@ struct CodeBlockView: View {
   @State var attributedString: AttributedString?
   @State private var renderedKey: MarkdownHighlightKey?
   @State private var fallbackScope = UUID().uuidString
+  @State private var requestedCode: String?
+
+  /// How long the code must stay unchanged before it is coloured again.
+  private static let settlingTime: UInt64 = 400_000_000
 
   init(language: String, code: String, onCodeCopied: (() -> Void)? = nil) {
     self.language = language
@@ -47,6 +51,13 @@ struct CodeBlockView: View {
       renderedKey = key
       attributedString = cached
       return
+    }
+    // Code that is still being written changes several times a second, and each result
+    // would be thrown away. Colour it once it stops changing.
+    let isChanging = requestedCode != nil && requestedCode != key.code
+    requestedCode = key.code
+    if isChanging {
+      do { try await Task.sleep(nanoseconds: Self.settlingTime) } catch { return }
     }
     let colors = key.theme.highlightColors(for: key.dark ? .dark : .light)
     guard let value = await HighlightTaskManager.highlight(code: key.code, colors: colors),
