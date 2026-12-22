@@ -398,6 +398,84 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertFalse(second.codeBlocks.isEmpty, "The shown block kept a renderer that no longer answers")
   }
 
+  @MainActor
+  private final class CapturedRenderers {
+    var values: [MarkdownCodeBlockRenderer] = []
+    var answeredBy: [Int] = []
+  }
+
+  private struct RendererCapture: View {
+    @Environment(\.markdownCodeBlockRenderer) private var renderer
+    let captured: CapturedRenderers
+
+    var body: some View {
+      if let renderer { let _ = captured.values.append(renderer) }
+      Color.clear.frame(height: 60)
+    }
+  }
+
+  private var closedDiagram: MarkdownCodeBlock {
+    MarkdownCodeBlock(id: "1", language: "mermaid", code: "A-->B", isFenceClosed: true)
+  }
+
+  /// SwiftUI can draw a block from an earlier environment after a newer one arrived.
+  /// An earlier renderer that answers nil means "draw plain code", which is how
+  /// finished diagrams became code. It must use the current renderer until removal.
+  func testEarlierHostRendererAnswersUntilTheBlockIsCleared() async throws {
+    let captured = CapturedRenderers()
+    func environment(_ pass: Int) -> EnvironmentValues {
+      var values = EnvironmentValues()
+      values.markdownConfig = config
+      values.markdownCodeBlockRenderer = { _ in
+        captured.answeredBy.append(pass)
+        return AnyView(RendererCapture(captured: captured))
+      }
+      return values
+    }
+    let block = MarkdownRenderable.codeBlock(id: "1", language: "mermaid", code: "A-->B")
+    let host = MarkdownRichBlockHostView()
+    host.update(block: block, environment: environment(1))
+    _ = host.fittingSize(width: 640)
+    let earlier = try XCTUnwrap(captured.values.first)
+    host.update(block: block, environment: environment(2))
+    captured.answeredBy = []
+    XCTAssertNotNil(earlier(closedDiagram), "An earlier renderer asked for plain code")
+    XCTAssertEqual(captured.answeredBy, [2])
+    host.clear()
+    XCTAssertNil(earlier(closedDiagram), "A removed block kept its message's renderer")
+  }
+
+  func testEarlierModifierRendererAnswersUntilItsViewIsRemoved() async throws {
+    let captured = CapturedRenderers()
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 640, height: 400))
+    let controller = UIHostingController(rootView: AnyView(EmptyView()))
+    window.rootViewController = controller
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
+    func show(_ view: AnyView) async throws {
+      controller.rootView = view
+      for _ in 0..<4 {
+        controller.view.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(25))
+      }
+    }
+    func message(_ pass: Int) -> AnyView {
+      AnyView(RendererCapture(captured: captured).markdownCodeBlockRenderer { _ in
+        captured.answeredBy.append(pass)
+        return AnyView(EmptyView())
+      })
+    }
+    try await show(message(1))
+    let earlier = try XCTUnwrap(captured.values.first)
+    let evaluations = captured.values.count
+    try await show(message(2))
+    XCTAssertGreaterThan(captured.values.count, evaluations, "A new renderer did not reach the views below")
+    XCTAssertNotNil(earlier(closedDiagram), "An earlier renderer asked for plain code")
+    XCTAssertEqual(captured.answeredBy, [2])
+    try await show(AnyView(EmptyView()))
+    XCTAssertNil(earlier(closedDiagram), "A removed message kept its renderer")
+  }
+
   /// The whole path of an answer: it grows, its fence closes, and the message is
   /// evaluated again with a new renderer closure after the answer ends.
   func testDiagramStaysADiagramAfterTheAnswerEnds() async throws {
