@@ -28,6 +28,15 @@ Guard: `testCitationsAndFormulasStayInTheUnchangedPrefix`.
 
 TextKit can release a view provider while the block stays on screen, so providers alone cannot
 deliver a new environment. The attachment owns the view and delivers it. Without this, a shown
-block keeps renderers that no longer answer after the message is evaluated again, and a diagram
-falls back to plain code. Guards: `testShownBlockGetsNewRendererWithoutAProvider`,
-`testDiagramStaysADiagramAfterTheAnswerEnds`.
+block keeps earlier settings after the message is evaluated again.
+Guards: `testShownBlockGetsNewRendererWithoutAProvider`, `testDiagramStaysADiagramAfterTheAnswerEnds`.
+
+## An earlier renderer forwards to the current one until its view is removed (2026-12-22)
+
+SwiftUI can draw a block from an earlier environment after a newer one arrived. Renderers are held
+weakly, so that a retained native view does not keep a removed message alive. Each evaluation used
+to create a new holder, which ended the earlier one at once: it answered nil, nil means "draw the
+default block", and finished diagrams became plain code. One holder now lives as long as the
+modifier, or as the shown block, and always has the current renderer.
+Guards: `testEarlierHostRendererAnswersUntilTheBlockIsCleared`,
+`testEarlierModifierRendererAnswersUntilItsViewIsRemoved`.

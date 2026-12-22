@@ -291,12 +291,26 @@ fileprivate final class MarkdownRichBlockLayoutCache {
 /// that environment forwards through weak references to this lifetime instead.
 @MainActor
 private final class MarkdownRichBlockRendererLifetime {
-  let embedded: MarkdownEmbeddedBlockRenderer?
-  let code: MarkdownCodeBlockRenderer?
+  private(set) var embedded: MarkdownEmbeddedBlockRenderer?
+  private(set) var code: MarkdownCodeBlockRenderer?
+  private(set) var revision: UInt64 = 0
+  private(set) var calledRevision: UInt64 = 0
 
-  init(environment: EnvironmentValues) {
+  func adopt(_ environment: EnvironmentValues) -> UInt64 {
     embedded = environment.markdownEmbeddedBlockRenderer
     code = environment.markdownCodeBlockRenderer
+    revision &+= 1
+    return revision
+  }
+
+  func renderEmbedded(_ id: String, from revision: UInt64) -> AnyView? {
+    calledRevision = revision
+    return embedded?(id)
+  }
+
+  func renderCode(_ block: MarkdownCodeBlock, from revision: UInt64) -> AnyView? {
+    calledRevision = revision
+    return code?(block)
   }
 }
 
@@ -351,17 +365,20 @@ final class MarkdownRichBlockHostView: UIView {
     if displayedBlock != block { measuredContentSize = .zero }
     displayedBlock = block
     environmentRevision = nil
-    let lifetime = MarkdownRichBlockRendererLifetime(environment: environment)
+    // Keep one lifetime until the view is cleared. Replacing it here ended the
+    // earlier one before SwiftUI had left it, and a finished diagram became code.
+    let lifetime = rendererLifetime ?? MarkdownRichBlockRendererLifetime()
     rendererLifetime = lifetime
+    let revision = lifetime.adopt(environment)
     var hostedEnvironment = environment
     if lifetime.embedded != nil {
       hostedEnvironment.markdownEmbeddedBlockRenderer = { [weak lifetime] id in
-        lifetime?.embedded?(id)
+        lifetime?.renderEmbedded(id, from: revision)
       }
     }
     if lifetime.code != nil {
       hostedEnvironment.markdownCodeBlockRenderer = { [weak lifetime] block in
-        lifetime?.code?(block)
+        lifetime?.renderCode(block, from: revision)
       }
     }
     let configuration = UIHostingConfiguration {

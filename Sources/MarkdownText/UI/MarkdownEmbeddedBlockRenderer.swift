@@ -24,23 +24,42 @@ public extension View {
 struct MarkdownRendererModifier<Value>: ViewModifier {
   typealias Renderer = @MainActor @Sendable (Value) -> AnyView?
 
+  /// One per mounted modifier, and it lives as long as that modifier. Creating one
+  /// per evaluation ended the earlier one at once, so a view that still held the
+  /// earlier environment got nil, which means "draw the default block".
   @MainActor
   private final class Lifetime {
-    let renderer: Renderer
-    init(_ renderer: @escaping Renderer) { self.renderer = renderer }
+    var renderer: Renderer?
+    private(set) var revision: UInt64 = 0
+    private(set) var calledRevision: UInt64 = 0
+
+    func register(_ renderer: Renderer?) -> UInt64 {
+      self.renderer = renderer
+      revision &+= 1
+      return revision
+    }
+
+    func render(_ value: Value, from revision: UInt64) -> AnyView? {
+      calledRevision = revision
+      return renderer?(value)
+    }
   }
 
   private let keyPath: WritableKeyPath<EnvironmentValues, Renderer?>
-  private let lifetime: Lifetime?
+  private let renderer: Renderer?
+  @State private var lifetime = Lifetime()
 
   init(keyPath: WritableKeyPath<EnvironmentValues, Renderer?>, renderer: Renderer?) {
     self.keyPath = keyPath
-    if let renderer { lifetime = Lifetime(renderer) } else { lifetime = nil }
+    self.renderer = renderer
   }
 
   private var forwardingRenderer: Renderer? {
-    guard let lifetime else { return nil }
-    return { [weak lifetime] value in lifetime?.renderer(value) }
+    let revision = lifetime.register(renderer)
+    guard renderer != nil else { return nil }
+    // The revision makes every registration a different value, so that SwiftUI
+    // passes a changed renderer on to the views below.
+    return { [weak lifetime] value in lifetime?.render(value, from: revision) }
   }
 
   func body(content: Content) -> some View {
