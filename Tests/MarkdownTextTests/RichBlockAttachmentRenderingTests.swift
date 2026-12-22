@@ -479,7 +479,9 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
   /// The whole path of an answer: it grows, its fence closes, and the message is
   /// evaluated again with a new renderer closure after the answer ends.
   func testDiagramStaysADiagramAfterTheAnswerEnds() async throws {
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 700, height: 1200))
+    // Without a window scene SwiftUI does not mount its content inside a running app.
+    let window = (try? makeWindow(size: CGSize(width: 700, height: 1200)))
+      ?? UIWindow(frame: CGRect(x: 0, y: 0, width: 700, height: 1200))
     let host = UIHostingController(rootView: AnyView(EmptyView()))
     window.rootViewController = host
     window.makeKeyAndVisible()
@@ -802,10 +804,16 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
 
     let replacementCalls = AttachmentRendererCalls()
     installNestedRenderers(in: host, probe: probe, calls: replacementCalls)
-    XCTAssertNil(originalEmbedded("late"), "An old configuration must not invoke its retired renderer")
-    XCTAssertNil(originalCode(code))
+    // An old configuration never invokes its retired renderer. While the block is shown it
+    // reaches the current one: nil here means "draw the default", which showed diagrams as code.
+    XCTAssertNil(originalEmbedded("late"), "The current renderer has no view for this part")
+    XCTAssertNotNil(originalCode(code))
     XCTAssertEqual(originalCalls.embeddedIDs, ["nested", "fallback"])
     XCTAssertEqual(originalCalls.codeBlocks, [code, fallbackCode])
+    XCTAssertEqual(replacementCalls.embeddedIDs, ["late"])
+    XCTAssertEqual(replacementCalls.codeBlocks, [code])
+    replacementCalls.embeddedIDs = []
+    replacementCalls.codeBlocks = []
     for _ in 0..<8 {
       controller.view.layoutIfNeeded()
       try await Task.sleep(for: .milliseconds(25))
@@ -1045,10 +1053,15 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertTrue(siblingProbe.native === siblingNative)
     XCTAssertEqual(firstProbe.witness, "replacement", "Arbitrary client environment must continue to propagate")
     XCTAssertEqual(siblingProbe.witness, "sibling")
-    XCTAssertNil(originalEmbedded("retired"))
-    XCTAssertNil(originalCode(code))
+    // The retired renderer is never invoked; a view that still holds it gets the current one.
+    _ = originalEmbedded("retired")
+    XCTAssertNotNil(originalCode(code))
     XCTAssertEqual(originalCalls.embeddedIDs, ["live"])
     XCTAssertEqual(originalCalls.codeBlocks, [code])
+    XCTAssertEqual(replacementCalls.embeddedIDs, ["retired"])
+    XCTAssertEqual(replacementCalls.codeBlocks, [code])
+    replacementCalls.embeddedIDs = []
+    replacementCalls.codeBlocks = []
     let replacementEmbedded = try XCTUnwrap(firstProbe.embedded)
     let replacementCode = try XCTUnwrap(firstProbe.code)
     XCTAssertNotNil(replacementEmbedded("live"))
@@ -1063,8 +1076,7 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     }
     XCTAssertTrue(firstProbe.native === firstNative)
     XCTAssertNil(firstProbe.embedded)
-    XCTAssertNil(replacementEmbedded("retired"))
-    XCTAssertNil(replacementCode(code))
+    XCTAssertNil(replacementEmbedded("retired"), "Nil must also mask for a view with an old configuration")
     let maskedCode = try XCTUnwrap(firstProbe.code)
     XCTAssertNotNil(maskedCode(code))
     XCTAssertEqual(replacementCalls.embeddedIDs, ["live"], "Nil must not expose the outer renderer")
