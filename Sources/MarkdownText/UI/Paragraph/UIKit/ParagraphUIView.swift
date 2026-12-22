@@ -183,6 +183,8 @@ class ParagraphUIView: UITextView {
   }
 
   private static let unlimitedHeight: CGFloat = 1_000_000
+  /// A layout manager does not own its content storage.
+  private var ownContentStorage: NSTextContentStorage?
 
   override func sizeThatFits(_ size: CGSize) -> CGSize {
     mountedSizeThatFits(size) ?? super.sizeThatFits(size)
@@ -200,6 +202,7 @@ class ParagraphUIView: UITextView {
     let width = textContainer.size.width
     guard width > 0, abs(width - size.width) <= 0.5 else { return nil }
     if textContainer.heightTracksTextView { textContainer.heightTracksTextView = false }
+    (textContainer as? MarkdownTextContainer)?.keepsUnlimitedHeight = true
     // A container as tall as the previous text would cut off the new end.
     if textContainer.size.height > 0, textContainer.size.height < Self.unlimitedHeight {
       textContainer.size = CGSize(width: width, height: .greatestFiniteMagnitude)
@@ -239,7 +242,20 @@ class ParagraphUIView: UITextView {
   var onUrlTap: (URL) -> Void = { UIApplication.shared.open($0) }
 
   override init(frame: CGRect, textContainer: NSTextContainer?) {
-    super.init(frame: frame, textContainer: textContainer)
+    // The TextKit 2 objects that UITextView makes by itself, with our own container.
+    var storage: NSTextContentStorage?
+    let container = textContainer ?? {
+      let container = MarkdownTextContainer(size: CGSize(width: frame.width, height: .greatestFiniteMagnitude))
+      container.widthTracksTextView = true
+      let layout = NSTextLayoutManager()
+      layout.textContainer = container
+      let content = NSTextContentStorage()
+      content.addTextLayoutManager(layout)
+      storage = content
+      return container
+    }()
+    ownContentStorage = storage
+    super.init(frame: frame, textContainer: container)
     delegate = self
     setupView()
   }
@@ -353,6 +369,7 @@ class ParagraphUIView: UITextView {
     textStorage.endEditing()
     appliedContents = finalString
     containsRichBlocks = false
+    (textContainer as? MarkdownTextContainer)?.keepsUnlimitedHeight = false
     finalString.enumerateAttribute(.attachment, in: NSRange(location: 0, length: finalString.length)) { value, _, stop in
       if value is MarkdownRichBlockAttachment { containsRichBlocks = true; stop.pointee = true }
     }
@@ -822,4 +839,22 @@ fileprivate extension NSMutableAttributedString {
     }
   }
 }
+
+/// UITextView sets the container's height to its own on every resize. TextKit then
+/// discards all laid out text and takes every table, diagram and code view out of the
+/// window and back, on each update of an answer that is being written.
+final class MarkdownTextContainer: NSTextContainer {
+  /// Only for a document with rich blocks that does not scroll by itself.
+  var keepsUnlimitedHeight = false
+
+  override var size: CGSize {
+    get { super.size }
+    set {
+      var size = newValue
+      if keepsUnlimitedHeight { size.height = .greatestFiniteMagnitude }
+      if size != super.size { super.size = size }
+    }
+  }
+}
+
 #endif

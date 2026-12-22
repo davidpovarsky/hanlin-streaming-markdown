@@ -40,3 +40,11 @@ default block", and finished diagrams became plain code. One holder now lives as
 modifier, or as the shown block, and always has the current renderer.
 Guards: `testEarlierHostRendererAnswersUntilTheBlockIsCleared`,
 `testEarlierModifierRendererAnswersUntilItsViewIsRemoved`.
+
+## Paragraphs use their own text container (2026-12-22)
+
+UITextView writes its own height to its container on every resize, and TextKit then lays out all
+text again and moves every rich block out of the window and back. `MarkdownTextContainer` keeps an
+unlimited height while a document has rich blocks. Without it, each update of a streamed answer
+rebuilds the visible document. Guard: `testStreamedTextKeepsFinishedBlocksInTheWindow`. That test,
+and eight others, need an app with a foreground scene: the plain package run skips them.
