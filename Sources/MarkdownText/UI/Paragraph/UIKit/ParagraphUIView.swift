@@ -36,7 +36,7 @@ class ParagraphUIView: UITextView {
   /// Its inner text keeps links, but never becomes a competing selection owner.
   var usesEnclosingDocumentSelection = false {
     didSet {
-      isSelectable = !usesEnclosingDocumentSelection
+      if isSelectable == usesEnclosingDocumentSelection { isSelectable = !usesEnclosingDocumentSelection }
       embeddedLinkRecognizer.isEnabled = usesEnclosingDocumentSelection
       if oldValue != usesEnclosingDocumentSelection { configureAccessibility(for: attributedText) }
     }
@@ -129,11 +129,17 @@ class ParagraphUIView: UITextView {
   private var cachedSize: CachedParagraphUIViewSize?
 
   private(set) var attachmentEnvironment: EnvironmentValues?
+  private(set) var attachmentEnvironmentRevision: UInt64 = 0
+  private var containsRichBlocks = false
+  /// The view left its document. A reused view must not hand block state to another one.
+  private var attachmentsAreRetired = false
   private let attachmentProviders = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
 
   func setAttachmentEnvironment(_ environment: EnvironmentValues?) {
     attachmentEnvironment = environment
+    attachmentEnvironmentRevision &+= 1
     if environment == nil {
+      attachmentsAreRetired = true
       // A transient provider can retire before its document-owned host. Clear
       // the attachments already owned by this text storage at final teardown.
       textStorage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: textStorage.length)) { value, _, _ in
@@ -155,13 +161,60 @@ class ParagraphUIView: UITextView {
 
   /// Materialize owners only for the changed tail. Canonical attributes remain
   /// untouched, so equality/tail planning never compares live hosting objects.
-  private func ownedAttachments(in content: NSAttributedString) -> NSAttributedString {
+  /// A block in that tail that was already shown keeps its view: the paragraph
+  /// style of the last block changes when text follows it, and code and tables grow.
+  private func ownedAttachments(in content: NSAttributedString, replacing replacedRange: NSRange,
+                                keepsMounted: Bool) -> NSAttributedString {
+    var mounted: [String: MarkdownRichBlockAttachment] = [:]
+    if keepsMounted {
+      textStorage.enumerateAttribute(.attachment, in: replacedRange) { value, _, _ in
+        guard let attachment = value as? MarkdownRichBlockAttachment else { return }
+        mounted[attachment.block.id] = attachment
+      }
+    }
     let result = NSMutableAttributedString(attributedString: content)
     content.enumerateAttribute(.attachment, in: NSRange(location: 0, length: content.length)) { value, range, _ in
       guard let attachment = value as? MarkdownRichBlockAttachment else { return }
-      result.addAttribute(.attachment, value: attachment.owned(by: self), range: range)
+      let previous = mounted.removeValue(forKey: attachment.block.id)
+      result.addAttribute(.attachment, value: attachment.owned(by: self, continuing: previous), range: range)
     }
     return result
+  }
+
+  private static let unlimitedHeight: CGFloat = 1_000_000
+
+  override func sizeThatFits(_ size: CGSize) -> CGSize {
+    mountedSizeThatFits(size) ?? super.sizeThatFits(size)
+  }
+
+  /// UITextView measures by resizing its text container, which discards every laid
+  /// out fragment. The next layout then draws all text again and moves each table,
+  /// diagram and code view out of the window and back, which restarts their tasks.
+  /// At the width already shown, the mounted layout has the answer. A rich block
+  /// fills its line, so the width of such a document is always the proposed one.
+  private func mountedSizeThatFits(_ size: CGSize) -> CGSize? {
+    guard containsRichBlocks, !isScrollEnabled, textContainerInset == .zero,
+          size.height >= Self.unlimitedHeight, let layout = textLayoutManager,
+          let content = layout.textContentManager else { return nil }
+    let width = textContainer.size.width
+    guard width > 0, abs(width - size.width) <= 0.5 else { return nil }
+    if textContainer.heightTracksTextView { textContainer.heightTracksTextView = false }
+    // A container as tall as the previous text would cut off the new end.
+    if textContainer.size.height > 0, textContainer.size.height < Self.unlimitedHeight {
+      textContainer.size = CGSize(width: width, height: .greatestFiniteMagnitude)
+    }
+    layout.ensureLayout(for: content.documentRange)
+    var end: CGFloat = 0
+    layout.enumerateTextLayoutFragments(from: content.documentRange.endLocation,
+                                        options: [.reverse, .ensuresLayout]) { fragment in
+      end = fragment.layoutFragmentFrame.maxY
+      return false
+    }
+    // TextKit may still report an estimate. Let UITextView measure unless both agree;
+    // they may differ by the spacing after the last line.
+    let used = layout.usageBoundsForTextContainer.maxY
+    guard end > 0, used.isFinite, used >= end - 0.5, used <= end + 8 else { return nil }
+    return CGSize(width: size.width, height: used)
   }
 
   override func copy(_ sender: Any?) {
@@ -258,6 +311,8 @@ class ParagraphUIView: UITextView {
     // Keep the cached interface style up to date for citation preview rendering.
     // This runs on the main thread so it's safe to read traitCollection here.
     AppAppearance.update(style: traitCollection.userInterfaceStyle)
+    let keepsMountedBlocks = !attachmentsAreRetired
+    attachmentsAreRetired = false
 
     guard paragraphContents != newContents || self.lineSpacing != lineSpacing else {
       return
@@ -292,9 +347,14 @@ class ParagraphUIView: UITextView {
     isApplyingContents = true
     textStorage.beginEditing()
     textStorage.replaceCharacters(in: edit.replacedRange,
-      with: ownedAttachments(in: finalString.attributedSubstring(from: edit.replacementRange)))
+      with: ownedAttachments(in: finalString.attributedSubstring(from: edit.replacementRange),
+                             replacing: edit.replacedRange, keepsMounted: keepsMountedBlocks))
     textStorage.endEditing()
     appliedContents = finalString
+    containsRichBlocks = false
+    finalString.enumerateAttribute(.attachment, in: NSRange(location: 0, length: finalString.length)) { value, _, stop in
+      if value is MarkdownRichBlockAttachment { containsRichBlocks = true; stop.pointee = true }
+    }
     // Appending a stream must not dismiss or move an existing native selection.
     // If a speculative rewrite changes that prefix, UIKit establishes a new selection.
     if wasSelecting, edit.preserves(previousSelection) {

@@ -157,9 +157,11 @@ struct ParagraphView: UIViewRepresentable {
   }
 
   private func configureSelection(_ view: ParagraphUIView, coordinator: Coordinator) {
-    view.isScrollEnabled = scrolls
+    // UITextView may lay out again even when a value is set to itself.
+    if view.isScrollEnabled != scrolls { view.isScrollEnabled = scrolls }
     view.usesEnclosingDocumentSelection = view.attachmentEnvironment?.markdownIsRichAttachment ?? false
-    view.textContainerInset = scrolls ? UIEdgeInsets(top: 20, left: 20, bottom: 20, right: 20) : .zero
+    let inset = scrolls ? UIEdgeInsets(top: 20, left: 20, bottom: 20, right: 20) : .zero
+    if view.textContainerInset != inset { view.textContainerInset = inset }
     view.onSelectionChanged = selectionChanged
     view.onLongPressPreview = scrolls ? nil : longPressPreview
     guard let request = selectAllRequest, request.wrappedValue, scrolls, !coordinator.isApplyingSelectAll else { return }

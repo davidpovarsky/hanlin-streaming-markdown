@@ -251,6 +251,137 @@ final class RichBlockAttachmentRenderingTests: XCTestCase {
     XCTAssertFalse(richHosts(in: sibling).first === host)
   }
 
+  /// Measuring a growing answer must not take its finished blocks off the screen:
+  /// that restarts their tasks and draws all text again. The mounted measurement
+  /// must also give the height that a new text view gives.
+  func testStreamedTextKeepsFinishedBlocksInTheWindow() async throws {
+    let parts = [MarkdownDocumentPart(id: "finished")]
+    func contents(_ text: String) async throws -> NSMutableAttributedString {
+      let document = await MarkdownDocumentParser().parse(
+        parts: parts + [.init(id: "tail", sourcePrefix: "tail:", markdown: text)], config: config)
+      guard case .paragraph(_, let value)? = document.selectionRenderables?.first else {
+        XCTFail("Expected a continuous native document")
+        throw CancellationError()
+      }
+      return NSMutableAttributedString(attributedString: value)
+    }
+    let window = try makeWindow(size: CGSize(width: 700, height: 1200))
+    let controller = UIViewController()
+    window.rootViewController = controller
+    let probe = WindowProbe()
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    environment.markdownEmbeddedBlockRenderer = { _ in AnyView(WindowProbeField(probe: probe).frame(height: 60)) }
+    let view = ParagraphUIView(frame: CGRect(x: 20, y: 20, width: 640, height: 100), textContainer: nil)
+    view.setAttachmentEnvironment(environment)
+    var text = "The answer"
+    view.setParagraphContents(try await contents(text), animatedByWord: false)
+    controller.view.addSubview(view)
+    window.makeKeyAndVisible()
+    defer {
+      view.setAttachmentEnvironment(nil)
+      window.isHidden = true
+    }
+    let unlimited = CGSize(width: 640, height: CGFloat.greatestFiniteMagnitude)
+    view.frame.size.height = view.sizeThatFits(unlimited).height.rounded(.up)
+    await settleLayout(view)
+    let host = try XCTUnwrap(richHosts(in: view).first)
+    let moves = probe.windowChanges
+    XCTAssertGreaterThan(moves, 0)
+
+    for _ in 0..<8 {
+      text += " continues with enough words to wrap over the width of this view.\n\nAnother paragraph"
+      let next = try await contents(text)
+      view.setParagraphContents(next, animatedByWord: false)
+      let height = view.sizeThatFits(unlimited).height.rounded(.up)
+      let fresh = ParagraphUIView(frame: CGRect(x: 0, y: 0, width: 640, height: 100), textContainer: nil)
+      var freshEnvironment = environment
+      freshEnvironment.markdownEmbeddedBlockRenderer = { _ in AnyView(Color.clear.frame(height: 60)) }
+      fresh.setAttachmentEnvironment(freshEnvironment)
+      fresh.setParagraphContents(next, animatedByWord: false)
+      // A smaller width than the mounted one always takes UITextView's own measurement.
+      fresh.frame.size.width = 100
+      XCTAssertEqual(height, fresh.sizeThatFits(unlimited).height.rounded(.up), accuracy: 1)
+      fresh.setAttachmentEnvironment(nil)
+      view.frame.size.height = height
+      await settleLayout(view)
+    }
+    XCTAssertTrue(richHosts(in: view).first === host)
+    XCTAssertEqual(probe.windowChanges, moves, "Finished blocks must stay in the window while text is added")
+  }
+
+  /// A growing block, and a block that text now follows, keep the view and its state.
+  func testGrowingAndFollowedBlocksKeepTheirView() async throws {
+    let steps = [
+      "```swift\nlet a = 1\n```",
+      "```swift\nlet a = 1\nlet b = 2\n```",
+      "```swift\nlet a = 1\nlet b = 2\n```\n\nText after the code."
+    ]
+    let view = ParagraphUIView(frame: CGRect(x: 0, y: 0, width: 640, height: 400), textContainer: nil)
+    var environment = EnvironmentValues()
+    environment.markdownConfig = config
+    view.setAttachmentEnvironment(environment)
+    defer { view.setAttachmentEnvironment(nil) }
+    let layout = try XCTUnwrap(view.textLayoutManager)
+    let location = try XCTUnwrap(layout.textContentManager).documentRange.location
+    var hosts: [UIView] = []
+    for step in steps {
+      let document = await MarkdownParserImpl().parse(text: step, config: config)
+      guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else {
+        return XCTFail("Expected a continuous native document")
+      }
+      view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
+      let attachment = try XCTUnwrap(view.textStorage.attribute(.attachment, at: 0,
+        effectiveRange: nil) as? MarkdownRichBlockAttachment)
+      XCTAssertEqual(attachment.block, document.renderables.first)
+      let provider = try XCTUnwrap(attachment.viewProvider(for: view, location: location,
+                                                           textContainer: view.textContainer))
+      hosts.append(try XCTUnwrap(provider.view))
+    }
+    XCTAssertTrue(hosts[1] === hosts[0], "Code that grows must keep its view")
+    XCTAssertTrue(hosts[2] === hosts[0], "Text after a block must not replace the block's view")
+
+    // A text view that left its document must not pass block state to the next one.
+    view.setAttachmentEnvironment(nil)
+    view.setAttachmentEnvironment(environment)
+    let other = await MarkdownParserImpl().parse(text: "```swift\nprint(3)\n```", config: config)
+    guard case .paragraph(_, let contents)? = other.selectionRenderables?.first else {
+      return XCTFail("Expected a continuous native document")
+    }
+    view.setParagraphContents(NSMutableAttributedString(attributedString: contents), animatedByWord: false)
+    let attachment = try XCTUnwrap(view.textStorage.attribute(.attachment, at: 0,
+      effectiveRange: nil) as? MarkdownRichBlockAttachment)
+    let provider = try XCTUnwrap(attachment.viewProvider(for: view, location: location,
+                                                         textContainer: view.textContainer))
+    XCTAssertFalse(provider.view === hosts[0])
+  }
+
+  @MainActor
+  private final class WindowProbe {
+    var windowChanges = 0
+  }
+
+  private final class WindowProbeView: UIView {
+    var onWindowChange: (() -> Void)?
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      onWindowChange?()
+    }
+  }
+
+  @MainActor
+  private struct WindowProbeField: UIViewRepresentable {
+    let probe: WindowProbe
+
+    func makeUIView(context: Context) -> WindowProbeView {
+      let view = WindowProbeView()
+      view.onWindowChange = { [probe] in probe.windowChanges += 1 }
+      return view
+    }
+
+    func updateUIView(_ view: WindowProbeView, context: Context) {}
+  }
+
   @MainActor
   private final class AttachmentStateProbe: ObservableObject {
     @Published var height: CGFloat = 44

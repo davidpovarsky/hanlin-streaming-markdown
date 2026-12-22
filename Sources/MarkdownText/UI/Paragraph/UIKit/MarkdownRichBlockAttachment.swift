@@ -51,9 +51,19 @@ final class MarkdownRichBlockAttachment: NSTextAttachment {
     return block.id.hashValue ^ selectionText.hashValue
   }
 
-  @MainActor func owned(by owner: ParagraphUIView) -> MarkdownRichBlockAttachment {
+  /// `previous` is the attachment this text view already shows for the same block.
+  @MainActor func owned(by owner: ParagraphUIView,
+                        continuing previous: MarkdownRichBlockAttachment? = nil) -> MarkdownRichBlockAttachment {
+    if let previous, previous.owner === owner, previous.block == block, previous.selectionText == selectionText {
+      return previous
+    }
     let copy = MarkdownRichBlockAttachment(block: block, selectionText: selectionText, isViewOwned: true)
     copy.owner = owner
+    if let previous, previous.owner === owner, block.isLaterVersion(of: previous.block) {
+      copy.retainedHost = previous.retainedHost
+      previous.retainedHost = nil
+      copy.retainedHost?.beginTenancy()
+    }
     return copy
   }
 
@@ -82,6 +92,7 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
   private let layoutCache: MarkdownRichBlockLayoutCache
   @MainActor private weak var owner: ParagraphUIView?
   @MainActor private var host: MarkdownRichBlockHostView?
+  @MainActor private var hostTenancy: UInt64 = 0
   @MainActor private var invalidationScheduled = false
 
   required override init(textAttachment attachment: NSTextAttachment, parentView: UIView?,
@@ -120,16 +131,22 @@ final class MarkdownRichBlockViewProvider: NSTextAttachmentViewProvider {
       ?? MarkdownRichBlockHostView()
     host.observeGeometry(self)
     self.host = host
+    hostTenancy = host.tenancy
     self.view = host
     refreshEnvironment()
   }
 
   @MainActor func refreshEnvironment() {
-    guard let host else { return }
-    guard let environment = owner?.attachmentEnvironment else { host.clear(); return }
+    // A provider that TextKit has not released yet must not put its older block
+    // back into a host that a later version of the block has taken over.
+    guard let host, host.tenancy == hostTenancy else { return }
+    guard let owner, let environment = owner.attachmentEnvironment else { host.clear(); return }
+    // TextKit replaces providers often. Only a new block or environment needs a render.
+    guard !host.shows(block, environmentRevision: owner.attachmentEnvironmentRevision) else { return }
     // Updating the configuration of the same content view preserves the hosted
     // view's identity while refreshing actions, locale, RTL, theme and Dynamic Type.
     host.update(block: block, environment: environment)
+    host.environmentRevision = owner.attachmentEnvironmentRevision
   }
 
   override func attachmentBounds(for attributes: [NSAttributedString.Key: Any],
@@ -288,6 +305,19 @@ final class MarkdownRichBlockHostView: UIView {
   private var rendererLifetime: MarkdownRichBlockRendererLifetime?
   private var measuredContentSize = CGSize.zero
   private let geometryObservers = NSHashTable<MarkdownRichBlockViewProvider>.weakObjects()
+  private var displayedBlock: MarkdownRenderable?
+  fileprivate var environmentRevision: UInt64?
+  /// Changes when a later version of the block takes over this view.
+  fileprivate private(set) var tenancy: UInt64 = 0
+
+  fileprivate func beginTenancy() {
+    tenancy &+= 1
+    geometryObservers.removeAllObjects()
+  }
+
+  fileprivate func shows(_ block: MarkdownRenderable, environmentRevision: UInt64) -> Bool {
+    content != nil && self.environmentRevision == environmentRevision && displayedBlock == block
+  }
 
   fileprivate func observeGeometry(_ provider: MarkdownRichBlockViewProvider) {
     geometryObservers.add(provider)
@@ -307,6 +337,10 @@ final class MarkdownRichBlockHostView: UIView {
 
   func update(block: MarkdownRenderable, environment: EnvironmentValues) {
     let generation = self.generation
+    // The measured height belongs to the earlier version of a growing block.
+    if displayedBlock != block { measuredContentSize = .zero }
+    displayedBlock = block
+    environmentRevision = nil
     let lifetime = MarkdownRichBlockRendererLifetime(environment: environment)
     rendererLifetime = lifetime
     var hostedEnvironment = environment
@@ -345,6 +379,8 @@ final class MarkdownRichBlockHostView: UIView {
 
   func clear() {
     rendererLifetime = nil
+    displayedBlock = nil
+    environmentRevision = nil
     generation &+= 1
     measuredContentSize = .zero
     // A retained native control can outlive its removed hosting view. Replace
@@ -368,6 +404,18 @@ final class MarkdownRichBlockHostView: UIView {
     let size = content.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
       withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
     return CGSize(width: width, height: max(1, size.height))
+  }
+}
+
+private extension MarkdownRenderable {
+  /// Kinds that grow while an answer is written. Their view takes the new content
+  /// in place and keeps its state; other kinds keep a view only when equal.
+  func isLaterVersion(of other: MarkdownRenderable) -> Bool {
+    guard id == other.id else { return false }
+    switch (self, other) {
+    case (.codeBlock, .codeBlock), (.table, .table), (.blockQuote, .blockQuote): return true
+    default: return false
+    }
   }
 }
 
