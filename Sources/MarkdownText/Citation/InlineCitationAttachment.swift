@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -11,7 +12,7 @@ import AppKit
 #endif
 import UniformTypeIdentifiers
 
-final class InlineCitationAttachment: NSTextAttachment {
+final class InlineCitationAttachment: NSTextAttachment, ParsedTextAttachment {
   /// The decoded citation data - available immediately without JSON parsing
   private(set) var citationData: InlineAttachmentData?
 
@@ -20,6 +21,17 @@ final class InlineCitationAttachment: NSTextAttachment {
   let font: MDFont
   let textColor: MDColor
   let backgroundColor: MDColor
+
+  /// Everything the parser gives this attachment, compared by value.
+  private struct Appearance: Equatable {
+    let citation: InlineAttachmentData
+    let font: MDFont
+    let textColor: Color
+    let backgroundColor: Color
+    let icon: Data?
+    let iconOnTrailingEdge: Bool
+  }
+  private let appearance: Appearance?
 
   // MARK: - Precomputed preview images
 
@@ -69,6 +81,11 @@ final class InlineCitationAttachment: NSTextAttachment {
     self.textColor = MDColor(citationConfig.textColor)
     self.backgroundColor = MDColor(citationConfig.backgroundColor)
     let icon = citationData.flatMap { citationConfig.iconsByCitationURL[$0.url.absoluteString] }
+    self.appearance = citationData.map {
+      Appearance(citation: $0, font: citationConfig.font, textColor: citationConfig.textColor,
+                 backgroundColor: citationConfig.backgroundColor, icon: icon,
+                 iconOnTrailingEdge: citationConfig.iconOnTrailingEdge)
+    }
 
     if let title = citationData?.title {
       self.lightPreviewImage = Self.renderCitationImage(
@@ -100,6 +117,12 @@ final class InlineCitationAttachment: NSTextAttachment {
 
   required init?(coder: NSCoder) {
     return nil
+  }
+
+  func looksSame(as other: NSTextAttachment) -> Bool {
+    guard let other = other as? InlineCitationAttachment, let appearance,
+          assignedImage == nil, other.assignedImage == nil else { return false }
+    return appearance == other.appearance
   }
 
   // MARK: - Preview Image Rendering

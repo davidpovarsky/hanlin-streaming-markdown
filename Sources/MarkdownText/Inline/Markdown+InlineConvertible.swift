@@ -171,9 +171,7 @@ extension Markdown.InlineCode: InlineConvertible {
         lightTextColor: lightHex,
         darkTextColor: darkHex
       )
-      let encoder = JSONEncoder()
-      if let payload = try? encoder.encode(attachmentData) {
-        let attachment = NSTextAttachment(data: payload, ofType: UTType.data.identifier)
+      if let attachment = LatexAttachment(formula: attachmentData) {
         return NSMutableAttributedString(attachment: attachment)
       }
     }

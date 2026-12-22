@@ -1,6 +1,18 @@
 // Copyright (c) 2026 Hanlin contributors. Licensed under the MIT License.
 
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+/// An inline attachment that every parse of the growing answer creates again.
+/// This is not `isEqual`: attributed strings share equal values, and one attachment
+/// object must not end up at two places in the text.
+protocol ParsedTextAttachment: NSTextAttachment {
+  func looksSame(as other: NSTextAttachment) -> Bool
+}
 
 /// Keep TextKit's unchanged prefix intact while a streamed tail grows or its
 /// speculative Markdown styling changes. Ranges always respect graphemes.
@@ -37,12 +49,25 @@ struct NativeTextEditPlan {
       var newRun = NSRange()
       let oldAttributes = old.attributes(at: unchanged, effectiveRange: &oldRun)
       let newAttributes = new.attributes(at: unchanged, effectiveRange: &newRun)
-      guard NSDictionary(dictionary: oldAttributes).isEqual(NSDictionary(dictionary: newAttributes)) else { break }
+      guard Self.matches(oldAttributes, newAttributes) else { break }
       unchanged = min(textPrefix, NSMaxRange(oldRun), NSMaxRange(newRun))
     }
     unchanged = boundary(unchanged)
     replacedRange = NSRange(location: unchanged, length: old.length - unchanged)
     replacementRange = NSRange(location: unchanged, length: new.length - unchanged)
+  }
+
+  /// Without the attachment rule, all text after the first citation or formula would be
+  /// replaced and laid out again on every streamed update.
+  private static func matches(_ old: [NSAttributedString.Key: Any], _ new: [NSAttributedString.Key: Any]) -> Bool {
+    var old = old
+    var new = new
+    if let left = old[.attachment] as? any ParsedTextAttachment, let right = new[.attachment] as? NSTextAttachment,
+       left.looksSame(as: right) {
+      old[.attachment] = nil
+      new[.attachment] = nil
+    }
+    return NSDictionary(dictionary: old).isEqual(NSDictionary(dictionary: new))
   }
 
   func preserves(_ selection: NSRange) -> Bool {

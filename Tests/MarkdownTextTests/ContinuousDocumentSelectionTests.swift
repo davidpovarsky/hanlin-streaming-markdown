@@ -162,5 +162,26 @@ final class ContinuousDocumentSelectionTests: XCTestCase {
     XCTAssertTrue(edit.preserves(NSRange(location: 0, length: NSMaxRange(attachment))))
   }
 
+  /// Each parse creates new citation and formula attachments. Text after them must not
+  /// count as changed, or every streamed update lays out the rest of the answer again.
+  func testCitationsAndFormulasStayInTheUnchangedPrefix() async throws {
+    let citation = "[9F742443](https://example.com/a?citationMarker=9F742443&citationTitle=Example&citationA11yValue=Example)"
+    let text = "A claim. \(citation) A formula \\(x^2\\) and more"
+    let config = MarkdownRenderConfig.default.withTextSelectionConfig(
+      value: .init(isEnabled: false, continuousSelection: true))
+    let old = await MarkdownParserImpl().parse(text: text, config: config)
+    let new = await MarkdownParserImpl().parse(text: text + " text", config: config)
+    guard case .paragraph(_, let before)? = old.selectionRenderables?.first,
+          case .paragraph(_, let after)? = new.selectionRenderables?.first else { return XCTFail("Expected document") }
+    var attachments: [NSTextAttachment] = []
+    before.enumerateAttribute(.attachment, in: NSRange(location: 0, length: before.length)) { value, _, _ in
+      if let value = value as? NSTextAttachment { attachments.append(value) }
+    }
+    XCTAssertTrue(attachments.contains { $0 is InlineCitationAttachment })
+    XCTAssertTrue(attachments.contains { $0 is LatexAttachment })
+    let edit = NativeTextEditPlan(old: before, new: after)
+    XCTAssertEqual(edit.replacedRange, NSRange(location: before.length, length: 0))
+  }
+
 }
 #endif
