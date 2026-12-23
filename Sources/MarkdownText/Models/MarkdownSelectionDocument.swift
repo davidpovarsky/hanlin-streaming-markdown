@@ -49,7 +49,7 @@ enum MarkdownSelectionDocument {
     target.append(content)
   }
 
-  private static func marked(_ content: NSAttributedString, id: String, lineSpacing: CGFloat = 5) -> NSMutableAttributedString {
+  private static func marked(_ content: NSAttributedString, id: String, lineSpacing: CGFloat) -> NSMutableAttributedString {
     let result = NSMutableAttributedString(attributedString: content)
     guard result.length > 0 else { return result }
     let range = NSRange(location: 0, length: result.length)
@@ -66,7 +66,7 @@ enum MarkdownSelectionDocument {
   private static func prose(_ block: MarkdownRenderable, config: MarkdownRenderConfig) -> NSMutableAttributedString? {
     switch block {
     case .paragraph(let id, let content):
-      return marked(content, id: id)
+      return marked(content, id: id, lineSpacing: config.paragraphStyle.textFonts.bodyLineSpacing)
     case .heading(let id, let level, let content):
       let result = marked(content, id: id, lineSpacing: 0)
       result.addAttribute(.accessibilityTextHeadingLevel, value: level, range: NSRange(location: 0, length: result.length))
@@ -103,7 +103,7 @@ enum MarkdownSelectionDocument {
       style.alignment = .natural
       style.firstLineHeadIndent = CGFloat(level) * 12
       style.headIndent = style.firstLineHeadIndent + 24
-      style.lineSpacing = 5
+      style.lineSpacing = (ordered ? config.orderedListStyle : config.paragraphStyle).textFonts.bodyLineSpacing
       // A list item may contain nested paragraphs. Preserve their own indentation.
       let first = (itemText.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
       itemText.addAttribute(.paragraphStyle, value: style, range: first)
@@ -136,7 +136,7 @@ enum MarkdownSelectionDocument {
           result.append(cell)
         }
       }
-      return marked(result, id: block.id)
+      return marked(result, id: block.id, lineSpacing: config.paragraphStyle.textFonts.bodyLineSpacing)
     case .image(_, let image): content = image.alt
     case .thematicBreak: content = ""
     case .embedded(_, let text): content = text
@@ -154,7 +154,7 @@ enum MarkdownSelectionDocument {
     }
     return marked(NSAttributedString(string: content, attributes: [
       .font: font, .foregroundColor: UIColor(config.paragraphStyle.textColor)
-    ]), id: block.id)
+    ]), id: block.id, lineSpacing: 5)
   }
 
   private static func quoteText(_ quote: BlockQuoteType) -> String {

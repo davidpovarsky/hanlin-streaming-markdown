@@ -50,7 +50,7 @@ struct SingleBlockView: View {
         if let live = liveParagraphRenderer?(NSAttributedString(attributedString: contents)) {
           live.fixedSize(horizontal: false, vertical: true).transition(.identity)
         } else {
-          ParagraphView(contents: contents, lineSpacing: id.hasPrefix("hanlin-continuous:") ? nil : 5)
+          ParagraphView(contents: contents, lineSpacing: id.hasPrefix("hanlin-continuous:") ? nil : config.paragraphStyle.textFonts.bodyLineSpacing)
             .fixedSize(horizontal: false, vertical: true)
             .transition(.opacity)
         }

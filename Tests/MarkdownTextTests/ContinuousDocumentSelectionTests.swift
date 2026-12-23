@@ -24,6 +24,20 @@ final class ContinuousDocumentSelectionTests: XCTestCase {
     XCTAssertEqual(contents.attribute(.accessibilityTextHeadingLevel, at: 0, effectiveRange: nil) as? Int, 1)
   }
 
+  func testPreferredLineHeightSetsTheSpaceBetweenLines() async throws {
+    func spacing(_ lineHeight: CGFloat?) async throws -> CGFloat {
+      let fonts = TextFonts(normal: .systemFont(ofSize: 17), italic: nil, bold: nil, boldItalic: nil,
+                            preferredLetterSpacing: nil, preferredLineHeight: lineHeight)
+      let config = config.withParagraphStyle(value: .init(textFonts: fonts, textColor: .primary))
+      let document = await MarkdownParserImpl().parse(text: "First paragraph.", config: config)
+      guard case .paragraph(_, let contents)? = document.selectionRenderables?.first else { return -1 }
+      return (contents.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.lineSpacing ?? -1
+    }
+    let unset = try await spacing(nil), chosen = try await spacing(UIFont.systemFont(ofSize: 17).lineHeight + 11)
+    XCTAssertEqual(unset, 5)
+    XCTAssertEqual(chosen, 11, accuracy: 0.01)
+  }
+
   func testSingleBlockQuoteKeepsExactOriginalRangeAndRepeatedTextIdentity() async throws {
     let document = await MarkdownParserImpl().parse(text: "same words\n\nsame words", config: config)
     guard case .paragraph(let originalID, _) = document.renderables[1],

@@ -36,6 +36,11 @@ public struct TextFonts: Hashable, Sendable {
 
 extension TextFonts {
 
+  /// Space between the lines of body text: the preferred line height when one is set.
+  var bodyLineSpacing: CGFloat {
+    preferredLineHeight.map { max(0, $0 - normal.lineHeight) } ?? 5
+  }
+
   func italicize(font: MDFont) -> MDFont? {
     if font == bold || font == boldItalic {
       return self.boldItalic
