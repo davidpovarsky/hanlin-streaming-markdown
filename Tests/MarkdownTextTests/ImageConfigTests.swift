@@ -52,13 +52,13 @@ final class ImageConfigTests: XCTestCase {
       "https://reader:@example.com/image.png",
       "https://:@example.com/image.png",
       "https://%72eader:%66ixture-pass@example.com/image.png",
-      "https://%40:%3A@example.com/image.png",
+      "https://%40:%3A@example.com/image.png"
     ]
     let allowedSources = [
       "https://example.com/image.png?signature=fixture%2Bvalue%2Fpart%3D&v=1",
       "https://cdn.example.com/folder%20name/image%40two.png?signature=opaque%252B",
       "https://example.com/image.png?user=reader&password=fixture%40value",
-      "https://example.com:443/image.png?signature=reader:fixture@example.net#preview",
+      "https://example.com:443/image.png?signature=reader:fixture@example.net#preview"
     ]
 
     for domains in [[], ["example.com"]] {
