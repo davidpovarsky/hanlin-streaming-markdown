@@ -17,7 +17,9 @@ extension ImageConfig {
 
     switch url.scheme?.lowercased() {
     case "https":
-      guard allowsRemoteImage(host: url.host(percentEncoded: false)) else { return nil }
+      // Never forward image URL credentials to the automatic remote-image request.
+      guard url.user == nil, url.password == nil,
+        allowsRemoteImage(host: url.host(percentEncoded: false)) else { return nil }
       return .remote(url)
     case "assets":
       guard allowsAssetCatalog, let name = url.assetCatalogName else { return nil }
